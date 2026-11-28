@@ -1,24 +1,44 @@
 # Product Direction: SupportDraft
 
-SupportDraft helps people in Austria prepare retailer-specific action plans and formal German support letters for faulty devices. The user selects the seller and a preferred outcome—replacement with a new item or refund. The plan recommends the contact and return route described in the selected seller's published guidance. The letter states the user's preferred outcome as a request for the seller to assess, not as a guaranteed entitlement. If key details are missing, the agent asks one focused question before drafting. Policy sources and verification dates are visible in the UI.
-
-The MVP uses sample situations and one OpenAI Responses API call per submission. It does not diagnose the issue or submit the request on the user's behalf.
-
 ## Decision record
 
-- Status: Selected
-- Decision date: 2026-11-28
-- Target user: A person in Austria who needs to explain a device problem to the retailer or marketplace seller that sold it
-- Useful task: Turn a rough device problem into a store-specific action plan and support letter, using a selected seller's verified service guidance and the user's preferred replacement or refund outcome
-- Demo input: Select MediaMarkt Austria and replacement; enter: "My new coffee machine leaks water from the bottom during every brew. I bought it from MediaMarkt Austria last week, kept the invoice, and have not tried to repair it."
-- Expected result: A concrete repair/complaint route and a formal German letter addressed to MediaMarkt Austria, requesting a new replacement item while asking the store to assess which remedy applies
-- Unclear input: "It doesn't work. Help."
-- Clarifying question: Ask what device is affected and what happens when the user tries to use it
-- Acceptance criteria: Complete and unclear-input flows are demoable; the user can choose replacement or refund; results contain separate action-plan and German-letter sections; the letter addresses the selected retailer; the store selector shows official sources and verification dates for MediaMarkt Austria, Alza.at, and electronic4you.at; the model uses only user facts and selected seller guidance; third-party marketplace sellers get a neutral plan; API key remains server-side; version history is accessible from the page
-## Constraints from the event
+- Status: Selected; expanded by the product owner on 2026-11-28.
+- Target user: A consumer in Austria or Germany who needs to contact an electronics retailer or marketplace seller about a purchase problem.
+- Core task: Turn a rough description into a source-aware action plan and a professional support letter, asking for clarification when essential details are missing.
+- Supported languages: German, English, and Russian.
+- Supported retailer references: MediaMarkt Austria, MediaMarkt Germany, Alza.at, and electronic4you.at. Other retailers receive neutral guidance until verified references are added.
 
-- Build an app or agent that completes one useful task with the OpenAI API.
-- Make a Responses API SDK call using GPT-6.2 Astra or GPT-6.2 Sol.
-- Keep the API key on the server and out of browser code and source control.
-- Demonstrate one complete example flow and one unclear-input flow.
-- Make the main action easy for a new person to try in under two minutes.
+## Case workflow
+
+1. Detect intent and extract product, purchase details, issue, retailer, country, language, and desired outcome from explicit user evidence.
+2. Ask one focused question when the seller, jurisdiction, product, issue, desired outcome, or key purchase context is missing.
+3. Retrieve local retailer guidance and consumer-law references for the selected country.
+4. Keep retailer policies, statutory law, user facts, and recommendations in separate fields.
+5. Generate a practical action plan and support letter, then validate facts and cited references before returning the letter.
+
+Users can choose a replacement or refund as their preferred outcome. The letter asks the retailer to assess that preference; it never presents a remedy as guaranteed.
+
+## Evidence and legal limits
+
+- Retailer guidance already present in the repository remains the primary source for MediaMarkt Austria, Alza.at, and electronic4you.at. Existing action-plan references and additional official links are retained.
+- MediaMarkt Germany guidance comes from its official repair and maintenance page.
+- Austrian legal references use the official RIS consolidated VGG sections 10 and 12. German references use the official BGB sections 437, 439, and 477.
+- Each reference records its country, source URL, category, and verification date. Retailer service guidance is not described as statutory law.
+- The agent does not determine entitlement, guarantee a refund, or submit a request. Contract timing, seller identity, evidence, and statutory conditions can affect the result.
+- Additional policies and legal references can be added as validated JSON files in `data/policies/`. Missing or invalid information is surfaced rather than invented.
+
+## Demo acceptance criteria
+
+- The MediaMarkt Austria headphone example is extracted without invented purchase details; missing purchase date or proof prompts a question.
+- A German case retrieves German references and never Austrian references; an Austrian case never retrieves German references.
+- Users can request a replacement or refund while the agent makes clear that the retailer assesses the request.
+- Unknown retailers receive neutral guidance and an explicit warning that no verified retailer policy was available.
+- The browser flow shows source links, an action plan, and validation status. The API key stays on the server.
+- Letters are available in German, English, and Russian.
+
+## MVP limitations
+
+- Case records are in memory and disappear when the server restarts.
+- Policy research uses bundled references and additional JSON files. The app does not browse the web at request time.
+- Validation is AI-assisted with deterministic reference-ID checks; it is not legal advice or a substitute for human review.
+- Only Austria and Germany are supported jurisdictions. Additional countries require separately verified legal and retailer sources.

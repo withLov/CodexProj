@@ -48,15 +48,21 @@ export function normalizeTriagePayload(payload) {
   return { ok: true, text, situation, store, recipient, lang, tone, followUp, previousLetter, image };
 }
 
-export function createTriageInput(input) {
+export function createTriageInput(input, verifiedReferences = []) {
   const storePolicy = getStorePolicy(input.store);
-  const policySources = (storePolicy?.sources || []).map(({ label, url }) => `${label}: ${url}`).join('\n');
+  const referenceMaterial = verifiedReferences.map((reference) => [
+    `Category: ${reference.category}`,
+    `Type: ${reference.policy_type}`,
+    `Content: ${reference.policy_content}`,
+    `Source: ${reference.source}`,
+    `Last verified: ${reference.last_verified}`
+  ].join('\n')).join('\n\n');
   const details = [
     `Customer description: ${input.text}`,
     `Selected situation: ${SITUATION_LABELS[input.situation]}`,
     `Selected store: ${storePolicy?.name || 'Other store / marketplace seller'}`,
-    `Store policy guidance: ${storePolicy?.guidance || 'No verified store-specific policy was provided. Do not assume any store rules.'}`,
-    policySources ? `Official policy sources:\n${policySources}` : '',
+    `Jurisdiction: ${input.country || 'Not established'}`,
+    `Verified policy and legal references for this jurisdiction:\n${referenceMaterial || 'No verified references were found. Do not make retailer-policy or legal claims.'}`,
     `Recipient: ${input.recipient}`,
     `Requested letter language: ${input.lang}`,
     `Requested tone: ${input.tone}`,
@@ -81,7 +87,7 @@ export function parseTriageResult(outputText) {
     if (typeof result.subject !== 'string' || !result.subject.trim() || typeof result.body !== 'string' || !result.body.trim()) {
       throw new Error('The model returned an invalid letter.');
     }
-    if (!Array.isArray(result.rights) || result.rights.length < 1 || result.rights.length > 3 || result.rights.some((right) => typeof right !== 'string' || !right.trim())) {
+    if (!Array.isArray(result.rights) || result.rights.length > 3 || result.rights.some((right) => typeof right !== 'string' || !right.trim())) {
       throw new Error('The model returned invalid rights information.');
     }
     return { type: 'letter', subject: result.subject.trim(), body: result.body.trim(), rights: result.rights.map((right) => right.trim()) };

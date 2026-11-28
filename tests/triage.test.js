@@ -75,7 +75,7 @@ test('parses a question with two to four answer options', () => {
   assert.throws(() => parseTriageResult(JSON.stringify({ type: 'question', question: 'Where?', options: ['Online'] })));
 });
 
-test('parses a letter and rejects incomplete structured output', () => {
+test('parses a letter with optional rights and rejects incomplete structured output', () => {
   assert.deepEqual(parseTriageResult(JSON.stringify({
     type: 'letter',
     subject: 'Request for repair',
@@ -86,6 +86,12 @@ test('parses a letter and rejects incomplete structured output', () => {
     subject: 'Request for repair',
     body: 'Dear shop, please repair my headphones. [Order number]',
     rights: ['The seller is responsible for legal guarantee claims.']
+  });
+  assert.deepEqual(parseTriageResult('{"type":"letter","subject":"Support request","body":"Please review my case.","rights":[]}'), {
+    type: 'letter',
+    subject: 'Support request',
+    body: 'Please review my case.',
+    rights: []
   });
   assert.throws(() => parseTriageResult('{"type":"letter","subject":"","body":"x","rights":[]}'));
 });
