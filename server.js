@@ -1,28 +1,18 @@
 import 'dotenv/config';
 import express from 'express';
 import OpenAI from 'openai';
+import { createTriageInput, normalizeTriagePayload, parseTriageResult } from './src/triage.js';
 
 const app = express();
 const port = Number(process.env.PORT) || 3000;
 const model = process.env.OPENAI_MODEL || 'gpt-6.2-sol';
-const maxReportLength = 4000;
 
 app.use(express.json({ limit: '20kb' }));
 app.use(express.static('public'));
 
 app.post('/api/triage', async (req, res) => {
-  const report = typeof req.body?.report === 'string' ? req.body.report.trim() : '';
-  const clarification = typeof req.body?.clarification === 'string' ? req.body.clarification.trim() : '';
-
-  if (!report) {
-    return res.status(400).json({ error: 'Describe the bug so BugBrief can help.' });
-  }
-  if (report.length > maxReportLength) {
-    return res.status(400).json({ error: `Keep the bug report under ${maxReportLength} characters.` });
-  }
-  if (clarification.length > 1000) {
-    return res.status(400).json({ error: 'Keep the clarification under 1000 characters.' });
-  }
+  const input = normalizeTriagePayload(req.body);
+  if (!input.ok) return res.status(400).json({ error: input.error });
   if (!process.env.OPENAI_API_KEY) {
     return res.status(503).json({ error: 'Add OPENAI_API_KEY to your local .env file and restart the server.' });
   }
@@ -32,24 +22,21 @@ app.post('/api/triage', async (req, res) => {
     const response = await openai.responses.create({
       model,
       instructions: [
-        'You are BugBrief, an assistant that turns software bug reports into useful developer issues.',
+        'You are SupportDraft, an assistant that turns rough descriptions of device or online service problems into clear customer support requests.',
         'Always respond in English.',
-        'Use only facts provided by the user. Never invent an environment, reproduction step, expected behavior, actual behavior, severity, or root cause.',
-        'If the report is too vague to create a useful issue and no clarification answer is supplied, ask exactly one focused question that would most improve the report. Do not produce an issue yet.',
-        'If there is enough information, create a concise issue with these headings: Summary, Impact, Environment, Steps to Reproduce, Expected Behavior, Actual Behavior, Evidence, and First Check.',
-        'If a clarification answer is supplied, use it with the original report and create the best possible issue. Do not ask another question; mark any remaining unknowns as "Not provided."',
-        'For any heading with no supplied information, write "Not provided." Keep the first check as a cautious next investigation step, not a claimed root cause.',
-        'Keep the issue practical and scannable. Do not add generic advice or a long explanation.',
-        'Return status "needs_clarification" when asking your one question. Return status "ready" when returning the issue.'
+        'Use only facts provided by the user. Never invent a cause, device, service, timing, troubleshooting step, or promised outcome.',
+        'If the description is too vague to create a useful request and no clarification answer is supplied, ask exactly one focused question that would most improve it. Do not draft the request yet.',
+        'If there is enough information, write a concise support request with these headings: Problem, When It Happens, What I Tried, and What I Need from Support.',
+        'If a clarification answer is supplied, use it with the original description and create the best possible request. Do not ask another question; mark any remaining unknowns as "Not provided."',
+        'For any heading with no supplied information, write "Not provided." Phrase the request in the first person and make it ready to copy into a support channel.',
+        'Keep the request practical and scannable. Do not diagnose the problem or add generic advice.',
+        'Return status "needs_clarification" when asking your one question. Return status "ready" when returning the request.'
       ].join(' '),
-      input: [
-        `Bug report:\n${report}`,
-        clarification ? `User's answer to the clarification question:\n${clarification}` : ''
-      ].filter(Boolean).join('\n\n'),
+      input: createTriageInput(input.report, input.clarification),
       text: {
         format: {
           type: 'json_schema',
-          name: 'bugbrief_result',
+          name: 'supportdraft_result',
           strict: true,
           schema: {
             type: 'object',
@@ -65,7 +52,7 @@ app.post('/api/triage', async (req, res) => {
       max_output_tokens: 1000
     });
 
-    return res.json(JSON.parse(response.output_text));
+    return res.json(parseTriageResult(response.output_text));
   } catch (error) {
     console.error('Responses API request failed:', error?.message || error);
     return res.status(502).json({ error: 'The model request failed. Check the API key, model access, and organization credit balance.' });
@@ -73,5 +60,5 @@ app.post('/api/triage', async (req, res) => {
 });
 
 app.listen(port, () => {
-  console.log(`BugBrief is running at http://localhost:${port}`);
+  console.log(`SupportDraft is running at http://localhost:${port}`);
 });

@@ -1,33 +1,29 @@
-# BugBrief
+# SupportDraft
 
-Turn a messy bug report into a clear issue a developer can act on. When key details are missing, BugBrief asks one focused question instead of inventing facts.
+SupportDraft turns rough descriptions of device and online service problems into clear customer support requests. When key details are missing, it asks one focused question before drafting. The **Version history** button on the page summarizes the prototype releases. See [the product brief](docs/PRODUCT_BRIEF.md) for the selected idea and demo criteria.
 
-Built for Codex Build Vienna. The app uses one OpenAI Responses API call per submitted message, through the official Node.js SDK. The API key stays on the server.
+The prototype uses one OpenAI Responses API SDK call per submitted message. The API key stays on the server.
 
 ## Run locally
 
 1. Install Node.js 20 or newer.
-2. Copy `.env.example` to `.env` and add an API key from the API organization with the event promotion.
-3. Install dependencies and start the app:
+2. When running the API prototype, create a local `.env` from `.env.example` and add an API key from the organization with the event promotion.
+3. Install dependencies and configure the shared Git hooks:
 
    ```powershell
    npm.cmd install
-   Copy-Item .env.example .env
-   notepad .env
-   npm.cmd run dev
+   npm.cmd run setup:hooks
    ```
 
-4. Open <http://localhost:3000>.
+4. If you want to run the current prototype, create `.env` only if it does not already exist, add your API key, then use `npm.cmd run dev` and open <http://localhost:3000>.
 
-The default model is `gpt-6.2-sol`. Set `OPENAI_MODEL=gpt-6.2-astra` in `.env` to use Astra through the API, then restart the server. The key is read only by the server, and `.env` is ignored by Git.
+The prototype defaults to `gpt-6.2-sol`. Set `OPENAI_MODEL=gpt-6.2-astra` in `.env` to use Astra through the API. `.env` is ignored by Git.
 
-## Demo flow
+## Team workflow
 
-1. Select **Clear bug report** and submit it. BugBrief should produce a developer-ready issue using only the supplied facts.
-2. Select **Unclear report** and submit it. BugBrief should ask one useful question. Answer it in the follow-up field to finish the issue without losing the original report.
+- Work on a feature branch. Do not commit or push directly to `main`.
+- Run `npm.cmd run check` before committing. A pre-commit hook runs the same check automatically after hooks are installed.
+- Open a pull request into `main`. The GitHub Actions check must pass before merge.
+- Commit subjects must be English/ASCII and no longer than 20 characters.
 
-## Team setup
-
-Each developer should use their own API key from the shared API project in their local `.env`. Do not commit `.env` or put API keys in browser code. For a deployed demo, add the key as a server environment secret in the hosting provider.
-
-See [the product brief](docs/PRODUCT_BRIEF.md) for the user, workflow, and demo acceptance criteria.
+See [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md), and the [idea workshop](docs/IDEA_WORKSHOP.md) for the team rules and product discovery process.
