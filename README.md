@@ -1,6 +1,6 @@
 # SupportDraft
 
-SupportDraft turns rough descriptions of device problems into store-aware action plans and German support letters. Choose MediaMarkt Austria, Alza.at, electronic4you.at, or another seller; select a preferred outcome (replacement or refund); and get a store-specific route with links to published guidance. The app frames the outcome as a request for the store to assess, not as a guarantee. When key details are missing, it asks one focused question before drafting. The **Version history** button summarizes prototype releases. See [the product brief](docs/PRODUCT_BRIEF.md) for the selected idea and demo criteria.
+SupportDraft helps consumers in Austria write to a seller, manufacturer, or marketplace about a missing delivery, damaged or faulty item, return, refund, or another purchase issue. Choose MediaMarkt Austria, Alza.at, electronic4you.at, or another seller; select a preferred outcome (replacement or refund); then get retailer-aware next steps and a letter in Russian, English, or German. The interface is also available in all three languages. Users can dictate a description, attach one optional evidence photo, and adjust the recipient and tone. Missing details trigger a focused clarification question. Relevant rights notes link to general official EU guidance and are not legal advice. The **Version history** button summarizes releases. See [the product brief](docs/PRODUCT_BRIEF.md) for the selected idea and demo criteria.
 
 The prototype uses one OpenAI Responses API SDK call per submitted message. The API key stays on the server.
 
