@@ -21,11 +21,20 @@
       <section class="hero" aria-labelledby="page-title">
         <p class="eyebrow"><span class="eyebrow-dot"></span> FROM PROBLEM TO SUPPORT REQUEST</p>
         <h1 id="page-title">Need help?<br><span>Explain it clearly.</span></h1>
-        <p class="intro">Describe a problem with a device or online service. Get a ready-to-copy support request, or one focused question when a key detail is missing.</p>
+        <p class="intro">Choose where you bought the device and describe the problem. Get a support request shaped by that store's published service guidance.</p>
       </section>
 
       <section class="workspace" aria-label="Support request assistant">
         <form id="report-form" class="composer">
+          <label for="store-input">WHO SOLD THE DEVICE?</label>
+          <select id="store-input" name="store" required>
+            <option value="" selected disabled>Choose a store</option>
+          </select>
+          <div class="store-policy-note">
+            <p>For marketplace items sold by another business, choose Other / marketplace seller.</p>
+            <p id="store-policy-summary">Choose a store to see the policy context used for your draft.</p>
+            <a id="store-policy-link" href="#" target="_blank" rel="noopener noreferrer" hidden></a>
+          </div>
           <label for="report-input">DESCRIBE THE PROBLEM</label>
           <textarea id="report-input" name="report" rows="4" maxlength="4000" placeholder="What stopped working? When did it happen, and what have you tried?" required></textarea>
           <div class="composer-footer">
@@ -36,8 +45,8 @@
 
         <div class="examples" aria-label="Example problem descriptions">
           <span class="examples-label">TRY AN EXAMPLE</span>
-          <button class="example" type="button" data-example="My internet connection drops every evening around 8 pm. I restarted the router and checked the cables, but it keeps happening. I need help figuring out what to try next.">Clear problem <span aria-hidden="true">↗</span></button>
-          <button class="example" type="button" data-example="It doesn't work. Help.">Unclear problem <span aria-hidden="true">↗</span></button>
+          <button class="example" type="button" data-store="comfy" data-example="My new coffee machine leaks water from the bottom during every brew. I bought it from COMFY last week, kept the receipt, and have not tried to repair it. Please tell me how to arrange an inspection.">Clear problem <span aria-hidden="true">↗</span></button>
+          <button class="example" type="button" data-store="foxtrot" data-example="It doesn't work. Help.">Unclear problem <span aria-hidden="true">↗</span></button>
         </div>
 
         <section id="result" class="result" aria-live="polite" aria-label="SupportDraft response" hidden>
@@ -75,8 +84,17 @@
       </div>
       <ol class="release-list">
         <li class="release-entry">
-          <div class="release-meta"><span class="release-version">v0.2.0</span><span class="release-date">Latest</span></div>
-          <h3>SupportDraft MVP</h3>
+          <div class="release-meta"><span class="release-version">v0.3.0</span><span class="release-date">Latest</span></div>
+          <h3>Store-aware support drafts</h3>
+          <ul>
+            <li>Select ROZETKA, COMFY, Foxtrot, or another seller to tailor the draft to published service guidance.</li>
+            <li>Show the official policy source and avoid assuming warranty eligibility.</li>
+            <li>Keep the one-question clarification flow and copyable request.</li>
+          </ul>
+        </li>
+        <li class="release-entry">
+          <div class="release-meta"><span class="release-version">v0.2.0</span><span class="release-date">SupportDraft MVP</span></div>
+          <h3>General support request drafts</h3>
           <ul>
             <li>Turn device and online service problems into clear support requests.</li>
             <li>Ask one focused follow-up question when key details are missing.</li>
