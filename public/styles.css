@@ -127,8 +127,9 @@ select {
 
 .store-policy-note { margin: 9px 0 22px; color: var(--muted); font-size: 11px; line-height: 1.6; }
 .store-policy-note p { margin: 0; }
+.store-policy-sources { display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .store-policy-note a { display: inline-block; margin-top: 4px; color: var(--green); font-weight: 600; text-underline-offset: 2px; }
-.store-policy-note a[hidden] { display: none; }
+.field-hint { margin: 5px 0 20px; color: var(--muted); font-size: 11px; line-height: 1.55; }
 
 textarea::placeholder { color: #b0b1aa; }
 
@@ -181,6 +182,10 @@ textarea::placeholder { color: #b0b1aa; }
 .result-heading { display: flex; align-items: center; gap: 8px; color: var(--green); font-size: 9px; }
 .result-sparkle { font-size: 15px; }
 .result-content { margin-top: 14px; color: #393d36; font-size: 14px; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
+.result-section { margin-top: 18px; padding-top: 16px; border-top: 1px solid #e0e9d7; }
+.result-section[hidden] { display: none; }
+.result-section h3 { margin: 0; color: #666c61; font: 700 10px 'DM Sans', sans-serif; letter-spacing: 1px; text-transform: uppercase; }
+.result-section .result-content { margin-top: 8px; }
 .copy-button { margin-top: 16px; padding: 9px 12px; border: 1px solid #cfdcc2; border-radius: 8px; background: white; color: var(--green); cursor: pointer; font: 600 12px 'DM Sans', sans-serif; }
 .copy-button[hidden] { display: none; }
 .loading .result-content { color: #85877f; }

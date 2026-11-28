@@ -4,28 +4,34 @@ export const STORE_POLICIES = [
   {
     id: 'mediamarkt-at',
     name: 'MediaMarkt Austria',
-    summary: 'For small devices, MediaMarkt says to bring the device and, if available, the invoice to a repair center. Marketplace orders must go to the marketplace seller.',
-    guidance: 'MediaMarkt Austria says small devices can be brought to an in-store repair center with the device and, if available, the invoice. For large appliances, its support asks for the order number, clear photos, and serial number through its contact form. Whether statutory warranty or manufacturer warranty applies must be checked. If the order was made through MediaMarkt Marketplace, contact the marketplace seller directly. Do not claim eligibility or promise free repair.',
-    sourceLabel: 'MediaMarkt Austria repair FAQ',
-    sourceUrl: 'https://hilfe.mediamarkt.at/app/answers/detail/a_id/6916/~/reparatur-eines-defekten-produktes',
+    summary: 'Take small devices to a repair center with the invoice if available. For large appliances, contact support with the order number, photos, and serial number. Marketplace orders go to their seller.',
+    guidance: 'MediaMarkt Austria says small devices can be brought to an in-store repair center with the device and, if available, the invoice. For large appliances, contact its support form with the order number, clear photos, and serial number. Its warranty FAQ says a confirmed defect may lead to repair, replacement, or refund, subject to assessment and applicable conditions. If the order was made through MediaMarkt Marketplace, contact the marketplace seller directly. Build a concise plan using the appropriate channel, and phrase the selected remedy as the customer\'s preference for MediaMarkt to assess; do not claim eligibility or promise the result.',
+    sources: [
+      { label: 'MediaMarkt Austria repair FAQ', url: 'https://hilfe.mediamarkt.at/app/answers/detail/a_id/6916/~/reparatur-eines-defekten-produktes' },
+      { label: 'MediaMarkt Austria warranty FAQ', url: 'https://hilfe.mediamarkt.at/app/answers/detail/a_id/19782/~/gew%C3%A4hrleistung' }
+    ],
     verifiedOn: VERIFIED_ON
   },
   {
     id: 'alza-at',
     name: 'Alza.at',
-    summary: 'Alza asks customers to open an online complaint case and describe the defect. The result depends on the authorized service provider’s assessment.',
-    guidance: 'Alza.at asks customers to create an online complaint case and describe the defect in detail. The order or complaint number is useful; visible damage can be documented with photos. Goods can be returned at a Vienna branch or sent by post after the online form is completed. The solution depends on the authorized service provider. Do not promise a repair, replacement, refund, or eligibility before assessment.',
-    sourceLabel: 'Alza.at service and complaints',
-    sourceUrl: 'https://m.alza.at/service-bei-alza',
+    summary: 'Start an online complaint, describe the defect, and state whether you prefer a replacement or refund. The final outcome depends on the authorized service provider’s assessment.',
+    guidance: 'Alza.at asks customers to create an online complaint case and describe the defect in detail. The order or complaint number is useful; visible damage can be documented with photos. The item can be brought to a Vienna branch or sent by post after completing the online form. Alza allows customers to state a preference for a new item or refund, while the concrete solution depends on the authorized service provider. Include the customer\'s selected preference and recommend the online complaint route, but do not promise the result or eligibility.',
+    sources: [
+      { label: 'Alza.at service and complaints', url: 'https://m.alza.at/service-bei-alza' },
+      { label: 'Alza.at complaint rules', url: 'https://www.alza.at/reklamationsordnung' }
+    ],
     verifiedOn: VERIFIED_ON
   },
   {
     id: 'electronic4you-at',
     name: 'electronic4you.at',
-    summary: 'Warranty repairs may be handled directly by the manufacturer or through electronic4you; the retailer recommends contacting the manufacturer’s service center.',
-    guidance: 'electronic4you says warranty repairs can be handled through manufacturer service facilities or through the retailer. It recommends contacting the manufacturer service center directly for faster processing and offers support with claims on request. Do not state whether a particular repair qualifies; ask the customer to confirm the appropriate route for the device.',
-    sourceLabel: 'electronic4you warranty service',
-    sourceUrl: 'https://www.electronic4you.at/service-center/garantie',
+    summary: 'Use electronic4you’s repair form with proof of purchase, or contact the manufacturer directly for warranty service; direct manufacturer handling may be faster.',
+    guidance: 'electronic4you accepts repair requests using a completed repair form and suitable proof of purchase. It says warranty repairs can be handled by the manufacturer or through the retailer and recommends contacting the manufacturer directly for faster processing. Its terms describe repair or replacement as possible remedies and refund/contract cancellation only in specified circumstances. Recommend its repair form or manufacturer service based on the reported situation, state the customer\'s preferred remedy, and ask the store to confirm what is available after assessment. Do not imply eligibility.',
+    sources: [
+      { label: 'electronic4you repair service', url: 'https://www.electronic4you.at/service-center/reparatur/' },
+      { label: 'electronic4you terms and conditions', url: 'https://www.electronic4you.at/unternehmen/agb' }
+    ],
     verifiedOn: VERIFIED_ON
   },
   {
@@ -33,8 +39,7 @@ export const STORE_POLICIES = [
     name: 'Other store / marketplace seller',
     summary: 'No verified store policy is selected. The draft will ask the seller or manufacturer for the applicable service steps without assuming store rules.',
     guidance: 'No verified store-specific policy was provided. Do not invent or assume a policy. Draft a neutral request asking the responsible seller or manufacturer to confirm the service process and required documents.',
-    sourceLabel: '',
-    sourceUrl: '',
+    sources: [],
     verifiedOn: ''
   }
 ];
@@ -44,12 +49,11 @@ export function getStorePolicy(id) {
 }
 
 export function getPublicStorePolicies() {
-  return STORE_POLICIES.map(({ id, name, summary, sourceLabel, sourceUrl, verifiedOn }) => ({
+  return STORE_POLICIES.map(({ id, name, summary, sources, verifiedOn }) => ({
     id,
     name,
     summary,
-    sourceLabel,
-    sourceUrl,
+    sources,
     verifiedOn
   }));
 }
