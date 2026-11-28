@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+
+subject=$(sed -n '1p' "$1")
+export LC_ALL=C
+
+if [ "${#subject}" -gt 20 ] || ! printf '%s' "$subject" | grep -Eq '^[A-Za-z0-9][A-Za-z0-9 .:_-]*$'; then
+  echo "Commit subject must be ASCII English and 20 characters or fewer." >&2
+  echo "Allowed: letters, digits, spaces, and : . _ -" >&2
+  exit 1
+fi

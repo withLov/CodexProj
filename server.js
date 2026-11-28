@@ -1,28 +1,18 @@
 import 'dotenv/config';
 import express from 'express';
 import OpenAI from 'openai';
+import { createTriageInput, normalizeTriagePayload, parseTriageResult } from './src/triage.js';
 
 const app = express();
 const port = Number(process.env.PORT) || 3000;
 const model = process.env.OPENAI_MODEL || 'gpt-6.2-sol';
-const maxReportLength = 4000;
 
 app.use(express.json({ limit: '20kb' }));
 app.use(express.static('public'));
 
 app.post('/api/triage', async (req, res) => {
-  const report = typeof req.body?.report === 'string' ? req.body.report.trim() : '';
-  const clarification = typeof req.body?.clarification === 'string' ? req.body.clarification.trim() : '';
-
-  if (!report) {
-    return res.status(400).json({ error: 'Describe the bug so BugBrief can help.' });
-  }
-  if (report.length > maxReportLength) {
-    return res.status(400).json({ error: `Keep the bug report under ${maxReportLength} characters.` });
-  }
-  if (clarification.length > 1000) {
-    return res.status(400).json({ error: 'Keep the clarification under 1000 characters.' });
-  }
+  const input = normalizeTriagePayload(req.body);
+  if (!input.ok) return res.status(400).json({ error: input.error });
   if (!process.env.OPENAI_API_KEY) {
     return res.status(503).json({ error: 'Add OPENAI_API_KEY to your local .env file and restart the server.' });
   }
@@ -42,10 +32,7 @@ app.post('/api/triage', async (req, res) => {
         'Keep the issue practical and scannable. Do not add generic advice or a long explanation.',
         'Return status "needs_clarification" when asking your one question. Return status "ready" when returning the issue.'
       ].join(' '),
-      input: [
-        `Bug report:\n${report}`,
-        clarification ? `User's answer to the clarification question:\n${clarification}` : ''
-      ].filter(Boolean).join('\n\n'),
+      input: createTriageInput(input.report, input.clarification),
       text: {
         format: {
           type: 'json_schema',
@@ -65,7 +52,7 @@ app.post('/api/triage', async (req, res) => {
       max_output_tokens: 1000
     });
 
-    return res.json(JSON.parse(response.output_text));
+    return res.json(parseTriageResult(response.output_text));
   } catch (error) {
     console.error('Responses API request failed:', error?.message || error);
     return res.status(502).json({ error: 'The model request failed. Check the API key, model access, and organization credit balance.' });
