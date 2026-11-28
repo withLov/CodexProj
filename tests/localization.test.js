@@ -4,12 +4,16 @@ import { localizeValidationError } from '../src/localization.js';
 
 test('localizes validation errors in Russian and German', () => {
   assert.equal(
-    localizeValidationError('Describe the problem so SupportDraft can help.', 'ru'),
-    'Опишите проблему, чтобы SupportDraft мог помочь.'
+    localizeValidationError('Describe the purchase and what happened so SupportDraft can help.', 'ru'),
+    'Опишите покупку и возникшую проблему, чтобы SupportDraft мог помочь.'
   );
   assert.equal(
     localizeValidationError('Choose a supported store or select Other / marketplace seller.', 'de'),
     'Wählen Sie einen unterstützten Händler oder Marketplace-Verkäufer aus.'
+  );
+  assert.equal(
+    localizeValidationError('Choose who the letter should go to.', 'ru'),
+    'Выберите получателя письма.'
   );
 });
 

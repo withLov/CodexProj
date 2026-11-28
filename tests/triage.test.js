@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  CLARIFICATION_MAX_LENGTH,
   IMAGE_MAX_BYTES,
   REPORT_MAX_LENGTH,
   createTriageInput,
@@ -8,38 +9,54 @@ import {
   parseTriageResult
 } from '../src/triage.js';
 import { getPublicStorePolicies } from '../src/store-policies.js';
+import { getPolicyReferences } from '../src/policy-repository.js';
 
 const validPayload = (overrides = {}) => ({
-  text: 'My headphones stopped working after two months.',
+  report: 'My headphones stopped working after two months.',
   situation: 'defect',
+  store: 'alza-at',
+  preferredOutcome: 'refund',
   recipient: 'seller',
-  lang: 'de',
+  uiLanguage: 'ru',
+  letterLanguage: 'de',
   tone: 'polite',
   followUp: false,
   ...overrides
 });
 
-test('requires a description and valid letter settings', () => {
-  assert.equal(normalizeTriagePayload(validPayload({ text: '  ' })).ok, false);
+test('requires a report, complaint situation, store, and preferred outcome', () => {
+  assert.equal(normalizeTriagePayload(validPayload({ report: '  ' })).ok, false);
   assert.equal(normalizeTriagePayload(validPayload({ situation: 'unknown' })).ok, false);
-  assert.equal(normalizeTriagePayload(validPayload({ lang: 'fr' })).ok, false);
+  assert.equal(normalizeTriagePayload(validPayload({ store: 'not-a-store' })).ok, false);
+  assert.equal(normalizeTriagePayload(validPayload({ preferredOutcome: 'repair' })).ok, false);
 });
 
-test('keeps verified retailer sources available with a neutral fallback', () => {
-  const stores = getPublicStorePolicies();
-  assert.deepEqual(stores.map(({ id }) => id), ['mediamarkt-at', 'mediamarkt-de', 'alza-at', 'electronic4you-at', 'other']);
-  assert.ok(stores.slice(0, 3).every(({ sources, verifiedOn }) => sources.length > 0 && sources.every(({ url }) => url.startsWith('https://')) && verifiedOn));
-  assert.deepEqual(stores.find(({ id }) => id === 'other').sources, []);
+test('validates recipient, interface language, letter language, and tone', () => {
+  assert.equal(normalizeTriagePayload(validPayload({ recipient: 'carrier' })).ok, false);
+  assert.equal(normalizeTriagePayload(validPayload({ uiLanguage: 'fr' })).ok, false);
+  assert.equal(normalizeTriagePayload(validPayload({ letterLanguage: 'fr' })).ok, false);
+  assert.equal(normalizeTriagePayload(validPayload({ tone: 'threatening' })).ok, false);
 });
 
-test('trims text and accepts text at the character limit', () => {
-  const result = normalizeTriagePayload(validPayload({ text: ` ${'a'.repeat(REPORT_MAX_LENGTH)} ` }));
+test('trims description and clarification within their limits', () => {
+  const result = normalizeTriagePayload(validPayload({
+    report: ` ${'a'.repeat(REPORT_MAX_LENGTH)} `,
+    clarification: ` ${'b'.repeat(CLARIFICATION_MAX_LENGTH)} `
+  }));
   assert.equal(result.ok, true);
   assert.equal(result.text.length, REPORT_MAX_LENGTH);
+  assert.equal(result.clarification.length, CLARIFICATION_MAX_LENGTH);
 });
 
-test('rejects text over the character limit', () => {
-  assert.equal(normalizeTriagePayload(validPayload({ text: 'a'.repeat(REPORT_MAX_LENGTH + 1) })).ok, false);
+test('rejects descriptions and clarification answers over their limits', () => {
+  assert.equal(normalizeTriagePayload(validPayload({ report: 'a'.repeat(REPORT_MAX_LENGTH + 1) })).ok, false);
+  assert.equal(normalizeTriagePayload(validPayload({ clarification: 'a'.repeat(CLARIFICATION_MAX_LENGTH + 1) })).ok, false);
+});
+
+test('validates follow-up context', () => {
+  assert.equal(normalizeTriagePayload(validPayload({ followUp: true })).ok, false);
+  assert.equal(normalizeTriagePayload(validPayload({ followUp: true, previousLetter: 'A'.repeat(6001) })).ok, false);
+  assert.equal(normalizeTriagePayload(validPayload({ followUp: true, previousLetter: 'Subject: Request' })).ok, true);
 });
 
 test('accepts supported image data URLs and rejects oversized or unsupported images', () => {
@@ -50,48 +67,73 @@ test('accepts supported image data URLs and rejects oversized or unsupported ima
   assert.equal(normalizeTriagePayload(validPayload({ image: `data:image/png;base64,${tooLarge}` })).ok, false);
 });
 
-test('builds Responses API input with selected context and optional image', () => {
+test('builds input with retailer policy, remedy preference, clarification, and optional image', () => {
   const normalized = normalizeTriagePayload(validPayload({
+    clarification: 'It was purchased online.',
+    clarificationQuestion: 'Was it purchased online?',
     image: 'data:image/webp;base64,YWJj',
     followUp: true,
     previousLetter: 'Subject: Repair request'
   }));
-  const input = createTriageInput(normalized);
-  assert.match(input[0].content[0].text, /The item broke; the customer wants repair or replacement/);
-  assert.match(input[0].content[0].text, /The following first letter received no reply/);
-  assert.deepEqual(input[0].content[1], { type: 'input_image', image_url: 'data:image/webp;base64,YWJj' });
+  const references = getPolicyReferences({ retailerId: 'alza-at', retailerName: 'Alza.at', country: 'Austria' }).references;
+  const input = createTriageInput({ ...normalized, country: 'Austria' }, references);
+  const details = input[0].content[0].text;
+  assert.match(details, /Selected situation: The item broke; the customer wants repair or replacement/);
+  assert.match(details, /Selected store: Alza\.at/);
+  assert.match(details, /Customer's preferred outcome: refund/);
+  assert.match(details, /Interface language for questions, action plan, and rights notes: ru/);
+  assert.match(details, /Requested letter language: de/);
+  assert.match(details, /Customer's answer to the clarification question:\nIt was purchased online\./);
+  assert.match(details, /Clarification question already asked:\nWas it purchased online\?/);
+  assert.match(details, /Jurisdiction: Austria/);
+  assert.match(details, /Source: https:\/\//);
+  assert.match(details, /The previous letter that received no reply/);
+  assert.deepEqual(input[0].content[1], {
+    type: 'input_image',
+    image_url: 'data:image/webp;base64,YWJj',
+    detail: 'high'
+  });
 });
 
-test('parses a question with two to four answer options', () => {
+test('publishes verified retailer sources and a neutral fallback', () => {
+  const stores = getPublicStorePolicies();
+  assert.deepEqual(stores.map(({ id }) => id), ['mediamarkt-at', 'mediamarkt-de', 'alza-at', 'electronic4you-at', 'other']);
+  assert.ok(stores.filter(({ id }) => id !== 'other').every(({ sources, verifiedOn }) => sources.length > 0 && sources.every(({ url }) => url.startsWith('https://')) && verifiedOn));
+  assert.deepEqual(stores.find(({ id }) => id === 'other').sources, []);
+});
+
+test('parses clarification questions with two to four answer options', () => {
   assert.deepEqual(parseTriageResult(JSON.stringify({
     type: 'question',
-    question: 'Was it bought online?',
-    options: ['Online', 'In a shop']
+    question: 'Was the item purchased online?',
+    options: ['Online', 'In a physical shop'],
+    action_plan: null,
+    subject: null,
+    body: null,
+    rights: null
   })), {
     type: 'question',
-    question: 'Was it bought online?',
-    options: ['Online', 'In a shop']
+    question: 'Was the item purchased online?',
+    options: ['Online', 'In a physical shop']
   });
   assert.throws(() => parseTriageResult(JSON.stringify({ type: 'question', question: 'Where?', options: ['Online'] })));
 });
 
-test('parses a letter with optional rights and rejects incomplete structured output', () => {
+test('parses a ready letter and action plan, rejecting incomplete output', () => {
   assert.deepEqual(parseTriageResult(JSON.stringify({
     type: 'letter',
-    subject: 'Request for repair',
-    body: 'Dear shop, please repair my headphones. [Order number]',
-    rights: ['The seller is responsible for legal guarantee claims.']
+    question: null,
+    options: null,
+    action_plan: '1. Open an online complaint.\n2. Include the order number.',
+    subject: 'Request for review',
+    body: 'Dear Alza.at customer service, please assess my headphones.',
+    rights: ['For goods bought from a trader, EU legal guarantee rules may apply.']
   })), {
     type: 'letter',
-    subject: 'Request for repair',
-    body: 'Dear shop, please repair my headphones. [Order number]',
-    rights: ['The seller is responsible for legal guarantee claims.']
+    actionPlan: '1. Open an online complaint.\n2. Include the order number.',
+    subject: 'Request for review',
+    letter: 'Dear Alza.at customer service, please assess my headphones.',
+    rights: ['For goods bought from a trader, EU legal guarantee rules may apply.']
   });
-  assert.deepEqual(parseTriageResult('{"type":"letter","subject":"Support request","body":"Please review my case.","rights":[]}'), {
-    type: 'letter',
-    subject: 'Support request',
-    body: 'Please review my case.',
-    rights: []
-  });
-  assert.throws(() => parseTriageResult('{"type":"letter","subject":"","body":"x","rights":[]}'));
+  assert.throws(() => parseTriageResult(JSON.stringify({ type: 'letter', action_plan: '', subject: '', body: 'x', rights: [] })));
 });

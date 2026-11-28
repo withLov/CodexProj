@@ -202,6 +202,7 @@ test('triage route supplies verified references and allows unsupported rights to
             type: 'letter',
             question: null,
             options: null,
+            action_plan: 'Contact the retailer and ask them to confirm the applicable service route.',
             subject: 'Support request',
             body: 'Please review my request.',
             rights: []
@@ -231,6 +232,7 @@ test('triage route supplies verified references and allows unsupported rights to
   assert.equal(response.status, 200);
   const result = await response.json();
   assert.equal(result.type, 'letter');
+  assert.match(result.actionPlan, /Contact the retailer/);
   assert.deepEqual(result.rights, []);
   assert.match(modelInput, /Jurisdiction: Austria/);
   assert.match(modelInput, /Verified policy and legal references for this jurisdiction/);

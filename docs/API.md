@@ -1,6 +1,6 @@
 # SupportDraft API
 
-The server exposes a case-oriented API for a React, Next.js, or other same-origin frontend. JSON request bodies are limited to 30 KB. Case state is held in memory for the demo and is cleared when the server restarts.
+The server exposes a case-oriented API for a React, Next.js, or other same-origin frontend. Case state is held in memory for the demo and is cleared when the server restarts. The Express JSON parser allows requests up to 7 MB to support the browser compatibility route's optional image input; case text and clarification fields have smaller per-field limits.
 
 ## Retailers
 
@@ -96,7 +96,7 @@ Returns the complete case, status, analysis, missing information, and a letter o
 
 ## Compatibility endpoint
 
-`POST /api/triage` remains for the original one-request UI contract. New integrations should use the persistent case workflow above.
+`POST /api/triage` powers the current browser flow. It accepts the selected situation, retailer, preferred outcome, recipient, interface and letter languages, tone, clarification, optional follow-up context, and an optional JPEG, PNG, or WebP image. The model returns either a focused question or an action plan, letter, and relevant rights notes. New integrations should use the case workflow above.
 
 ## Error responses
 

@@ -1,6 +1,6 @@
 # SupportDraft
 
-SupportDraft turns a consumer's rough electronics problem into a source-aware action plan and a professional customer support letter. It extracts facts only from user-provided evidence, asks a focused question when essential details are missing, retrieves retailer and jurisdiction-specific references, and checks the letter before returning it.
+SupportDraft turns a consumer's rough electronics problem into a source-aware action plan and a professional support letter. It asks focused questions when details are missing, retrieves retailer and jurisdiction-specific references, and validates generated content before returning it. The interface supports Russian, English, and German; users can choose a replacement or refund preference, recipient, letter language, and tone, dictate the issue, and attach an optional evidence photo. A version-history button summarizes releases. See [the product brief](docs/PRODUCT_BRIEF.md) for the demo criteria.
 
 Users can state whether they prefer a replacement or refund. That preference is presented as a request for the retailer to assess, not a guaranteed result. Statutory consumer law stays separate from retailer service guidance, manufacturer warranties, user facts, and AI-generated recommendations.
 
@@ -10,7 +10,8 @@ Users can state whether they prefer a replacement or refund. That preference is 
 - Retailer references: MediaMarkt Austria, MediaMarkt Germany, Alza.at, and electronic4you.at.
 - Unsupported sellers receive neutral guidance and no retailer-specific policy claims.
 - Letter languages: German, English, and Russian.
-- The app includes a one-request action-plan route and a multi-step case API.
+- The browser app uses the one-request action-plan route, with clarification and follow-up drafting.
+- A multi-step case API supports fact extraction, policy analysis, and validated letter generation.
 - Cases are stored in memory and cleared when the server restarts.
 
 ## Run locally
