@@ -45,8 +45,8 @@
 
         <div class="examples" aria-label="Example problem descriptions">
           <span class="examples-label">TRY AN EXAMPLE</span>
-          <button class="example" type="button" data-store="comfy" data-example="My new coffee machine leaks water from the bottom during every brew. I bought it from COMFY last week, kept the receipt, and have not tried to repair it. Please tell me how to arrange an inspection.">Clear problem <span aria-hidden="true">↗</span></button>
-          <button class="example" type="button" data-store="foxtrot" data-example="It doesn't work. Help.">Unclear problem <span aria-hidden="true">↗</span></button>
+          <button class="example" type="button" data-store="mediamarkt-at" data-example="My new coffee machine leaks water from the bottom during every brew. I bought it from MediaMarkt Austria last week, kept the invoice, and have not tried to repair it. Please tell me how to arrange an inspection.">Clear problem <span aria-hidden="true">↗</span></button>
+          <button class="example" type="button" data-store="alza-at" data-example="It doesn't work. Help.">Unclear problem <span aria-hidden="true">↗</span></button>
         </div>
 
         <section id="result" class="result" aria-live="polite" aria-label="SupportDraft response" hidden>
@@ -84,12 +84,20 @@
       </div>
       <ol class="release-list">
         <li class="release-entry">
-          <div class="release-meta"><span class="release-version">v0.3.0</span><span class="release-date">Latest</span></div>
-          <h3>Store-aware support drafts</h3>
+          <div class="release-meta"><span class="release-version">v0.4.0</span><span class="release-date">Latest</span></div>
+          <h3>Austrian retailer guidance</h3>
           <ul>
-            <li>Select ROZETKA, COMFY, Foxtrot, or another seller to tailor the draft to published service guidance.</li>
+            <li>Select MediaMarkt Austria, Alza.at, electronic4you.at, or another seller to tailor the draft to published service guidance.</li>
             <li>Show the official policy source and avoid assuming warranty eligibility.</li>
             <li>Keep the one-question clarification flow and copyable request.</li>
+          </ul>
+        </li>
+        <li class="release-entry">
+          <div class="release-meta"><span class="release-version">v0.3.0</span><span class="release-date">Store-aware drafts</span></div>
+          <h3>Retailer-specific support drafts</h3>
+          <ul>
+            <li>Tailor drafts using published service guidance for selected retailers.</li>
+            <li>Show policy sources and use a neutral fallback for unsupported sellers.</li>
           </ul>
         </li>
         <li class="release-entry">

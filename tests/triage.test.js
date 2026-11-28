@@ -14,10 +14,10 @@ test('rejects an empty report', () => {
 });
 
 test('accepts a report at the character limit and trims whitespace', () => {
-  const result = normalizeTriagePayload({ report: ` ${'a'.repeat(REPORT_MAX_LENGTH)} `, store: 'comfy' });
+  const result = normalizeTriagePayload({ report: ` ${'a'.repeat(REPORT_MAX_LENGTH)} `, store: 'alza-at' });
   assert.equal(result.ok, true);
   assert.equal(result.report.length, REPORT_MAX_LENGTH);
-  assert.equal(result.store, 'comfy');
+  assert.equal(result.store, 'alza-at');
 });
 
 test('rejects a report over the character limit', () => {
@@ -39,7 +39,7 @@ test('rejects an unsupported store id', () => {
 
 test('publishes verified sources for supported retailers and a neutral fallback', () => {
   const stores = getPublicStorePolicies();
-  assert.deepEqual(stores.map(({ id }) => id), ['rozetka', 'comfy', 'foxtrot', 'other']);
+  assert.deepEqual(stores.map(({ id }) => id), ['mediamarkt-at', 'alza-at', 'electronic4you-at', 'other']);
   assert.ok(stores.slice(0, 3).every(({ sourceUrl, verifiedOn }) => sourceUrl.startsWith('https://') && verifiedOn));
   assert.equal(stores[3].sourceUrl, '');
 });
@@ -48,11 +48,11 @@ test('keeps the original report when adding a clarification answer', () => {
   const input = createTriageInput(
     'My coffee machine leaks.',
     'It started yesterday.',
-    getStorePolicy('comfy')
+    getStorePolicy('alza-at')
   );
-  assert.match(input, /Selected store: COMFY \(sold by COMFY\)/);
-  assert.match(input, /Store policy guidance: COMFY says warranty service/);
-  assert.match(input, /Official policy source: https:\/\/faq\.comfy\.ua\/check\/\?print=print/);
+  assert.match(input, /Selected store: Alza\.at/);
+  assert.match(input, /Store policy guidance: Alza\.at asks customers to create an online complaint case/);
+  assert.match(input, /Official policy source: https:\/\/m\.alza\.at\/service-bei-alza/);
   assert.match(input, /Problem description:\nMy coffee machine leaks\./);
   assert.match(input, /User's answer to the clarification question:\nIt started yesterday\./);
 });
