@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f5f4ef">
-    <title>SupportDraft - write a clear support request</title>
+    <title>SupportDraft - action plan and support letter</title>
     <link rel="stylesheet" href="/styles.css">
     <script src="/app.js" defer></script>
   </head>
@@ -16,56 +16,74 @@
           <span>supportdraft</span>
         </a>
         <div class="topbar-actions">
-          <span id="top-note" class="top-note">Clear requests. Better support.</span>
+          <span id="top-note" class="top-note" data-i18n="topNote">Clear requests. Better support.</span>
           <div id="language-switch" class="language-switch" role="group" aria-label="Language" data-i18n-aria-label="languageLabel">
-            <button class="language-button is-active" type="button" data-language="en" aria-pressed="true">EN</button>
             <button class="language-button" type="button" data-language="ru" aria-pressed="false">RU</button>
+            <button class="language-button is-active" type="button" data-language="en" aria-pressed="true">EN</button>
+            <button class="language-button" type="button" data-language="de" aria-pressed="false">DE</button>
           </div>
         </div>
       </header>
 
       <section class="hero" aria-labelledby="page-title">
         <p class="eyebrow"><span class="eyebrow-dot"></span> <span data-i18n="eyebrow">FROM PROBLEM TO SUPPORT REQUEST</span></p>
-        <h1 id="page-title"><span id="title-line-one" class="title-first-line" data-i18n="titleLineOne">Need help?</span><br><span id="title-line-two" data-i18n="titleLineTwo">Explain it clearly.</span></h1>
-        <p class="intro" data-i18n="intro">Choose where you bought the device and describe the problem. Get a support request shaped by that store's published service guidance.</p>
+        <h1 id="page-title"><span class="title-first-line" data-i18n="titleLineOne">Need help?</span><br><span data-i18n="titleLineTwo">Explain it clearly.</span></h1>
+        <p class="intro" data-i18n="intro">Choose the store, preferred outcome, and describe the problem. Get a store-specific action plan and a formal German letter.</p>
       </section>
 
-        <section class="workspace" aria-label="Support request assistant" data-i18n-aria-label="workspaceLabel">
+      <section class="workspace" aria-label="Support request assistant" data-i18n-aria-label="workspaceLabel">
         <form id="report-form" class="composer">
           <label for="store-input" data-i18n="storeLabel">WHO SOLD THE DEVICE?</label>
           <select id="store-input" name="store" required>
-            <option id="store-placeholder" value="" selected disabled>Choose a store</option>
+            <option value="" selected disabled data-i18n="chooseStore">Choose a store</option>
           </select>
           <div class="store-policy-note">
-            <p id="marketplace-note">For marketplace items sold by another business, choose Other / marketplace seller.</p>
-            <p id="store-policy-summary">Choose a store to see the policy context used for your draft.</p>
-            <a id="store-policy-link" href="#" target="_blank" rel="noopener noreferrer" hidden></a>
+            <p data-i18n="marketplaceNote">For marketplace items sold by another business, choose Other / marketplace seller.</p>
+            <p id="store-policy-summary" data-i18n="emptyStoreSummary">Choose a store to see the policy context used for your draft.</p>
+            <div id="store-policy-sources" class="store-policy-sources"></div>
           </div>
+
+          <label for="outcome-input" data-i18n="outcomeLabel">PREFERRED OUTCOME</label>
+          <select id="outcome-input" name="preferredOutcome" required>
+            <option value="" selected disabled data-i18n="chooseOutcome">Choose your preference</option>
+            <option value="replacement" data-i18n="replacementOption">A new replacement item</option>
+            <option value="refund" data-i18n="refundOption">A refund</option>
+          </select>
+          <p class="field-hint" data-i18n="outcomeHint">Your preference will be included in the request; the store confirms which options apply after assessment.</p>
+
           <label for="report-input" data-i18n="problemLabel">DESCRIBE THE PROBLEM</label>
           <textarea id="report-input" name="report" rows="4" maxlength="4000" placeholder="What stopped working? When did it happen, and what have you tried?" data-i18n-placeholder="problemPlaceholder" required></textarea>
           <div class="composer-footer">
             <span id="char-count">0 / 4000</span>
-            <button id="submit-button" type="submit"><span data-button-label="submit">Draft support request</span><span aria-hidden="true">↗</span></button>
+            <button id="submit-button" type="submit"><span data-button-label="submit">Get action plan and letter</span><span aria-hidden="true">↗</span></button>
           </div>
         </form>
 
-        <div class="examples" aria-label="Example problem descriptions">
+        <div class="examples" aria-label="Example problem descriptions" data-i18n-aria-label="examplesAriaLabel">
           <span class="examples-label" data-i18n="examplesLabel">TRY AN EXAMPLE</span>
-          <button class="example" type="button" data-store="mediamarkt-at" data-example-en="My new coffee machine leaks water from the bottom during every brew. I bought it from MediaMarkt Austria last week, kept the invoice, and have not tried to repair it. Please tell me how to arrange an inspection." data-example-ru="Моя новая кофемашина протекает снизу при каждом приготовлении кофе. Я купил её в MediaMarkt Austria на прошлой неделе, сохранил чек и не пытался ремонтировать её самостоятельно. Подскажите, как организовать проверку."><span data-i18n="clearExample">Clear problem</span><span aria-hidden="true">↗</span></button>
-          <button class="example" type="button" data-store="alza-at" data-example-en="It doesn't work. Help." data-example-ru="Не работает. Помогите."><span data-i18n="unclearExample">Unclear problem</span><span aria-hidden="true">↗</span></button>
+          <button class="example" type="button" data-store="mediamarkt-at" data-outcome="replacement" data-example-en="My new coffee machine leaks water from the bottom during every brew. I bought it from MediaMarkt Austria last week, kept the invoice, and have not tried to repair it. Please tell me how to arrange an inspection." data-example-ru="Моя новая кофемашина протекает снизу при каждом приготовлении кофе. Я купил её в MediaMarkt Austria на прошлой неделе, сохранил чек и не пытался ремонтировать её самостоятельно. Подскажите, как организовать проверку." data-example-de="Meine neue Kaffeemaschine verliert bei jeder Zubereitung Wasser an der Unterseite. Ich habe sie letzte Woche bei MediaMarkt Österreich gekauft, die Rechnung aufbewahrt und keine Reparatur versucht. Bitte teilen Sie mir mit, wie ich eine Überprüfung veranlassen kann."><span data-i18n="clearExample">Clear problem</span><span aria-hidden="true">↗</span></button>
+          <button class="example" type="button" data-store="alza-at" data-outcome="refund" data-example-en="It doesn't work. Help." data-example-ru="Не работает. Помогите." data-example-de="Es funktioniert nicht. Bitte helfen Sie mir."><span data-i18n="unclearExample">Unclear problem</span><span aria-hidden="true">↗</span></button>
         </div>
 
         <section id="result" class="result" aria-live="polite" aria-label="SupportDraft response" data-i18n-aria-label="responseLabel" hidden>
-          <div class="result-heading"><span class="result-sparkle" aria-hidden="true">✳</span><span id="result-label">YOUR SUPPORT REQUEST</span></div>
-          <div id="result-content" class="result-content"></div>
-          <button id="copy-button" class="copy-button" type="button" hidden>Copy request</button>
+          <div class="result-heading"><span class="result-sparkle" aria-hidden="true">✳</span><span id="result-label">YOUR ACTION PLAN AND LETTER</span></div>
+          <div id="question-content" class="result-content" hidden></div>
+          <section id="action-plan-section" class="result-section" hidden>
+            <h3 data-i18n="actionPlanTitle">Recommended action plan</h3>
+            <div id="action-plan-content" class="result-content"></div>
+          </section>
+          <section id="letter-section" class="result-section" hidden>
+            <h3 data-i18n="letterTitle">Ready-to-send letter (German)</h3>
+            <div id="letter-content" class="result-content"></div>
+          </section>
+          <button id="copy-button" class="copy-button" type="button" hidden>Copy letter</button>
         </section>
 
         <form id="clarification-form" class="clarification-panel" hidden>
           <label for="clarification-input" data-i18n="clarificationLabel">ANSWER THE QUESTION</label>
           <textarea id="clarification-input" rows="2" maxlength="1000" placeholder="Add the detail support needs…" data-i18n-placeholder="clarificationPlaceholder"></textarea>
           <div class="composer-footer">
-            <span data-i18n="clarificationHelp">SupportDraft will use this answer to finish the request.</span>
+            <span data-i18n="clarificationHelp">SupportDraft will use this answer to finish the plan and letter.</span>
             <button id="clarification-button" type="submit"><span data-button-label="clarification">Finish request</span><span aria-hidden="true">↗</span></button>
           </div>
         </form>

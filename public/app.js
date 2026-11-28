@@ -1,15 +1,20 @@
 const form = document.querySelector('#report-form');
 const input = document.querySelector('#report-input');
 const storeInput = document.querySelector('#store-input');
+const outcomeInput = document.querySelector('#outcome-input');
 const storePolicySummary = document.querySelector('#store-policy-summary');
-const storePolicyLink = document.querySelector('#store-policy-link');
+const storePolicySources = document.querySelector('#store-policy-sources');
 const submitButton = document.querySelector('#submit-button');
 const clarificationForm = document.querySelector('#clarification-form');
 const clarificationInput = document.querySelector('#clarification-input');
 const clarificationButton = document.querySelector('#clarification-button');
 const charCount = document.querySelector('#char-count');
 const result = document.querySelector('#result');
-const resultContent = document.querySelector('#result-content');
+const questionContent = document.querySelector('#question-content');
+const actionPlanSection = document.querySelector('#action-plan-section');
+const actionPlanContent = document.querySelector('#action-plan-content');
+const letterSection = document.querySelector('#letter-section');
+const letterContent = document.querySelector('#letter-content');
 const resultLabel = document.querySelector('#result-label');
 const copyButton = document.querySelector('#copy-button');
 const releaseDialog = document.querySelector('#release-dialog');
@@ -19,159 +24,116 @@ const releaseList = document.querySelector('#release-list');
 const languageButtons = document.querySelectorAll('[data-language]');
 
 const translations = {
-  en: {
-    title: 'SupportDraft - write a clear support request',
-    brandLabel: 'SupportDraft home',
-    topNote: 'Clear requests. Better support.',
-    eyebrow: 'FROM PROBLEM TO SUPPORT REQUEST',
-    titleLineOne: 'Need help?',
-    titleLineTwo: 'Explain it clearly.',
-    intro: "Choose where you bought the device and describe the problem. Get a support request shaped by that store's published service guidance.",
-    workspaceLabel: 'Support request assistant',
-    storeLabel: 'WHO SOLD THE DEVICE?',
-    chooseStore: 'Choose a store',
-    marketplaceNote: 'For marketplace items sold by another business, choose Other / marketplace seller.',
-    emptyStoreSummary: 'Choose a store to see the policy context used for your draft.',
-    problemLabel: 'DESCRIBE THE PROBLEM',
-    problemPlaceholder: 'What stopped working? When did it happen, and what have you tried?',
-    examplesLabel: 'TRY AN EXAMPLE',
-    clearExample: 'Clear problem',
-    unclearExample: 'Unclear problem',
-    responseLabel: 'SupportDraft response',
-    resultReady: 'YOUR SUPPORT REQUEST',
-    resultClarification: 'ONE DETAIL NEEDED',
-    resultError: 'COULD NOT CREATE THE REQUEST',
-    resultLoading: 'DRAFTING REQUEST',
-    loadingContent: 'Checking which details support needs…',
-    submit: 'Draft support request',
-    submitLoading: 'Preparing request…',
-    clarificationLabel: 'ANSWER THE QUESTION',
-    clarificationPlaceholder: 'Add the detail support needs…',
-    clarificationHelp: 'SupportDraft will use this answer to finish the request.',
-    clarification: 'Finish request',
-    clarificationLoading: 'Finishing request…',
-    copyRequest: 'Copy request',
-    copied: 'Copied',
-    footerTagline: 'Your facts, clearly explained to support.',
-    versionHistory: 'Version history',
-    closeVersionHistory: 'Close version history',
-    close: 'Close',
-    languageLabel: 'Language',
-    chooseEnglish: 'Switch language to English',
-    chooseRussian: 'Switch language to Russian',
-    networkError: 'Could not reach the server. Please try again.',
-    storesUnavailable: 'Store guidance is temporarily unavailable.',
-    verified: 'verified',
-    storeNames: {
-      'mediamarkt-at': 'MediaMarkt Austria',
-      'alza-at': 'Alza.at',
-      'electronic4you-at': 'electronic4you.at',
-      other: 'Other / marketplace seller'
-    },
+  ru: {
+    title: 'SupportDraft — план действий и обращение в поддержку', brandLabel: 'SupportDraft — главная', topNote: 'Понятное обращение — быстрее помощь.',
+    eyebrow: 'ОТ ОПИСАНИЯ ПРОБЛЕМЫ К ОБРАЩЕНИЮ В ПОДДЕРЖКУ', titleLineOne: 'Нужна помощь?', titleLineTwo: 'Объясните, что случилось.',
+    intro: 'Выберите магазин и желаемый результат, затем опишите проблему. SupportDraft составит план действий с учётом правил магазина и подготовит письмо на немецком.',
+    workspaceLabel: 'Помощник по обращениям в поддержку', storeLabel: 'ГДЕ ВЫ КУПИЛИ УСТРОЙСТВО?', chooseStore: 'Выберите магазин',
+    marketplaceNote: 'Если товар продавал другой участник маркетплейса, выберите «Другой магазин / продавец маркетплейса».',
+    emptyStoreSummary: 'Выберите магазин, чтобы увидеть правила, которые будут учтены в рекомендациях.', outcomeLabel: 'ПРЕДПОЧТИТЕЛЬНЫЙ РЕЗУЛЬТАТ',
+    chooseOutcome: 'Выберите предпочтительный вариант', replacementOption: 'Замена на новый товар', refundOption: 'Возврат денег',
+    outcomeHint: 'Укажем ваше предпочтение в обращении. Магазин подтвердит доступные варианты после проверки товара.',
+    problemLabel: 'ОПИШИТЕ ПРОБЛЕМУ', problemPlaceholder: 'Что перестало работать? Когда это произошло и что вы уже пробовали?',
+    examplesAriaLabel: 'Примеры описания проблемы', examplesLabel: 'ПОПРОБУЙТЕ ПРИМЕР', clearExample: 'Понятное описание', unclearExample: 'Мало подробностей',
+    responseLabel: 'Ответ SupportDraft', resultReady: 'ПЛАН ДЕЙСТВИЙ И ПИСЬМО', resultClarification: 'НУЖНО УТОЧНИТЬ ОДНУ ДЕТАЛЬ',
+    resultError: 'НЕ УДАЛОСЬ ПОДГОТОВИТЬ ОТВЕТ', resultLoading: 'ГОТОВЛЮ РЕКОМЕНДАЦИИ', loadingContent: 'Проверяю, каких сведений может не хватать…',
+    actionPlanTitle: 'Рекомендуемый план действий', letterTitle: 'Готовое письмо на немецком', submit: 'Составить план и письмо', submitLoading: 'Готовлю рекомендации…',
+    clarificationLabel: 'ОТВЕТЬТЕ НА ВОПРОС', clarificationPlaceholder: 'Добавьте важную подробность…',
+    clarificationHelp: 'SupportDraft учтёт ответ и подготовит план и письмо.', clarification: 'Завершить обращение', clarificationLoading: 'Завершаю обращение…',
+    copyLetter: 'Скопировать письмо', copied: 'Скопировано', footerTagline: 'Только ваши факты — изложенные понятно для поддержки.',
+    versionHistory: 'История версий', closeVersionHistory: 'Закрыть историю версий', languageLabel: 'Язык',
+    networkError: 'Не удалось связаться с сервером. Попробуйте ещё раз.', storesUnavailable: 'Информация о правилах магазинов временно недоступна.', verified: 'проверено',
+    storeNames: { 'mediamarkt-at': 'MediaMarkt Austria', 'alza-at': 'Alza.at', 'electronic4you-at': 'electronic4you.at', other: 'Другой магазин / продавец маркетплейса' },
     storeDetails: {
-      'mediamarkt-at': {
-        summary: 'For small devices, MediaMarkt says to bring the device and, if available, the invoice to a repair center. Marketplace orders must go to the marketplace seller.',
-        source: 'MediaMarkt Austria repair FAQ'
-      },
-      'alza-at': {
-        summary: 'Alza asks customers to open an online complaint case and describe the defect. The result depends on the authorized service provider’s assessment.',
-        source: 'Alza.at service and complaints'
-      },
-      'electronic4you-at': {
-        summary: 'Warranty repairs may be handled directly by the manufacturer or through electronic4you; the retailer recommends contacting the manufacturer’s service center.',
-        source: 'electronic4you warranty service'
-      },
-      other: {
-        summary: 'No verified store policy is selected. The draft will ask the seller or manufacturer for the applicable service steps without assuming store rules.',
-        source: ''
-      }
+      'mediamarkt-at': { summary: 'Для небольших устройств MediaMarkt рекомендует обратиться в сервисный центр с устройством и, если сохранился, чеком. По заказам маркетплейса нужно обращаться к продавцу товара.', sources: ['Ремонт и сервис MediaMarkt Austria', 'Гарантия MediaMarkt Austria'] },
+      'alza-at': { summary: 'Alza просит создать онлайн-заявку и подробно описать неисправность. Товар можно принести в венский филиал или отправить после заполнения формы; решение зависит от проверки.', sources: ['Сервис и рекламации Alza.at', 'Правила рекламаций Alza.at'] },
+      'electronic4you-at': { summary: 'Для ремонта можно заполнить форму electronic4you или обратиться напрямую в сервисный центр производителя. Доступный вариант зависит от проверки и условий магазина.', sources: ['Сервисный центр electronic4you', 'Условия продажи electronic4you'] },
+      other: { summary: 'Проверенные правила магазина не выбраны. Попросим продавца или производителя сообщить применимый порядок обслуживания.', sources: [] }
     },
     releases: [
-      { version: 'v0.4.0', date: 'Latest', heading: 'Austrian retailer guidance', bullets: ['Select MediaMarkt Austria, Alza.at, electronic4you.at, or another seller to tailor the draft to published service guidance.', 'Show the official policy source and avoid assuming warranty eligibility.', 'Keep the one-question clarification flow and copyable request.'] },
-      { version: 'v0.3.0', date: 'Store-aware drafts', heading: 'Retailer-specific support drafts', bullets: ['Tailor drafts using published service guidance for selected retailers.', 'Show policy sources and use a neutral fallback for unsupported sellers.'] },
-      { version: 'v0.2.0', date: 'SupportDraft MVP', heading: 'General support request drafts', bullets: ['Turn device and online service problems into clear support requests.', 'Ask one focused follow-up question when key details are missing.', 'Copy the finished request to share with support.'] },
-      { version: 'v0.1.0', date: 'Initial prototype', heading: 'BugBrief technical spike', bullets: ['Turn rough software bug reports into developer-ready issue drafts.', 'Keep the API key on the server and use one Responses API call per request.'] }
+      { version: 'v0.5.0', date: 'Текущая версия', heading: 'План действий и предпочтительный результат', bullets: ['Выберите замену на новый товар или возврат денег.', 'Получите план действий с учётом магазина и готовое письмо на немецком.', 'Предпочтительный результат остаётся просьбой и зависит от проверки магазином.'] },
+      { version: 'v0.4.0', date: 'Магазины Австрии', heading: 'MediaMarkt Austria, Alza.at, electronic4you.at', bullets: ['Учитываются рекомендации австрийских магазинов и показываются официальные источники.'] },
+      { version: 'v0.3.0', date: 'С учётом продавца', heading: 'Обращения для разных магазинов', bullets: ['Рекомендации учитывают опубликованные правила выбранного магазина.', 'Для остальных продавцов используется нейтральный сценарий.'] },
+      { version: 'v0.2.0', date: 'MVP SupportDraft', heading: 'Черновики обращений в поддержку', bullets: ['Составляет понятное описание проблемы.', 'Задаёт один уточняющий вопрос, если данных не хватает.', 'Позволяет скопировать готовое обращение.'] },
+      { version: 'v0.1.0', date: 'Первый прототип', heading: 'Технический прототип BugBrief', bullets: ['Превращает описание ошибки в задачу для разработчика.', 'Хранит API-ключ на сервере.'] }
     ]
   },
-  ru: {
-    title: 'SupportDraft — составьте понятное обращение в поддержку',
-    brandLabel: 'SupportDraft — главная',
-    topNote: 'Понятное обращение — быстрее помощь.',
-    eyebrow: 'ОТ ОПИСАНИЯ ПРОБЛЕМЫ К ОБРАЩЕНИЮ В ПОДДЕРЖКУ',
-    titleLineOne: 'Нужна помощь?',
-    titleLineTwo: 'Объясните, что случилось.',
-    intro: 'Выберите магазин, где купили устройство, и опишите проблему. SupportDraft подготовит обращение с учётом опубликованных рекомендаций магазина.',
-    workspaceLabel: 'Помощник по обращениям в поддержку',
-    storeLabel: 'ГДЕ ВЫ КУПИЛИ УСТРОЙСТВО?',
-    chooseStore: 'Выберите магазин',
-    marketplaceNote: 'Если товар продавал другой участник маркетплейса, выберите «Другой магазин / продавец маркетплейса».',
-    emptyStoreSummary: 'Выберите магазин, чтобы увидеть справочную информацию, которая будет учтена в обращении.',
-    problemLabel: 'ОПИШИТЕ ПРОБЛЕМУ',
-    problemPlaceholder: 'Что перестало работать? Когда это произошло и что вы уже пробовали?',
-    examplesLabel: 'ПОПРОБУЙТЕ ПРИМЕР',
-    clearExample: 'Понятное описание',
-    unclearExample: 'Мало подробностей',
-    responseLabel: 'Ответ SupportDraft',
-    resultReady: 'ВАШЕ ОБРАЩЕНИЕ',
-    resultClarification: 'НУЖНО УТОЧНИТЬ ОДНУ ДЕТАЛЬ',
-    resultError: 'НЕ УДАЛОСЬ СОСТАВИТЬ ОБРАЩЕНИЕ',
-    resultLoading: 'СОСТАВЛЯЮ ОБРАЩЕНИЕ',
-    loadingContent: 'Проверяю, каких сведений может не хватать поддержке…',
-    submit: 'Составить обращение',
-    submitLoading: 'Готовлю обращение…',
-    clarificationLabel: 'ОТВЕТЬТЕ НА ВОПРОС',
-    clarificationPlaceholder: 'Добавьте важную подробность…',
-    clarificationHelp: 'SupportDraft учтёт ответ и подготовит обращение.',
-    clarification: 'Готово: составить обращение',
-    clarificationLoading: 'Завершаю обращение…',
-    copyRequest: 'Скопировать обращение',
-    copied: 'Скопировано',
-    footerTagline: 'Только ваши факты — изложенные понятно для поддержки.',
-    versionHistory: 'История версий',
-    closeVersionHistory: 'Закрыть историю версий',
-    close: 'Закрыть',
-    languageLabel: 'Язык',
-    chooseEnglish: 'Переключить язык на английский',
-    chooseRussian: 'Переключить язык на русский',
-    networkError: 'Не удалось связаться с сервером. Попробуйте ещё раз.',
-    storesUnavailable: 'Справочная информация о магазинах временно недоступна.',
-    verified: 'проверено',
-    storeNames: {
-      'mediamarkt-at': 'MediaMarkt Austria',
-      'alza-at': 'Alza.at',
-      'electronic4you-at': 'electronic4you.at',
-      other: 'Другой магазин / продавец маркетплейса'
-    },
+  en: {
+    title: 'SupportDraft — action plan and support letter', brandLabel: 'SupportDraft home', topNote: 'Clear requests. Better support.',
+    eyebrow: 'FROM PROBLEM TO SUPPORT REQUEST', titleLineOne: 'Need help?', titleLineTwo: 'Explain it clearly.',
+    intro: 'Choose the store and your preferred outcome, then describe the problem. SupportDraft will suggest store-specific next steps and prepare a letter in German.',
+    workspaceLabel: 'Support request assistant', storeLabel: 'WHO SOLD THE DEVICE?', chooseStore: 'Choose a store',
+    marketplaceNote: 'For marketplace items sold by another business, choose Other / marketplace seller.',
+    emptyStoreSummary: 'Choose a store to see the policy context used for your recommendations.', outcomeLabel: 'PREFERRED OUTCOME',
+    chooseOutcome: 'Choose your preference', replacementOption: 'A new replacement item', refundOption: 'A refund',
+    outcomeHint: 'Your preference will be included in the request. The store confirms which options apply after assessment.',
+    problemLabel: 'DESCRIBE THE PROBLEM', problemPlaceholder: 'What stopped working? When did it happen, and what have you tried?',
+    examplesAriaLabel: 'Example problem descriptions', examplesLabel: 'TRY AN EXAMPLE', clearExample: 'Clear problem', unclearExample: 'Unclear problem',
+    responseLabel: 'SupportDraft response', resultReady: 'ACTION PLAN AND LETTER', resultClarification: 'ONE DETAIL NEEDED',
+    resultError: 'COULD NOT PREPARE A RESPONSE', resultLoading: 'PREPARING RECOMMENDATIONS', loadingContent: 'Checking which details may be missing…',
+    actionPlanTitle: 'Recommended action plan', letterTitle: 'Ready-to-send letter in German', submit: 'Get action plan and letter', submitLoading: 'Preparing recommendations…',
+    clarificationLabel: 'ANSWER THE QUESTION', clarificationPlaceholder: 'Add the detail support needs…',
+    clarificationHelp: 'SupportDraft will use this answer to finish the plan and letter.', clarification: 'Finish request', clarificationLoading: 'Finishing request…',
+    copyLetter: 'Copy letter', copied: 'Copied', footerTagline: 'Your facts, clearly explained to support.',
+    versionHistory: 'Version history', closeVersionHistory: 'Close version history', languageLabel: 'Language',
+    networkError: 'Could not reach the server. Please try again.', storesUnavailable: 'Store guidance is temporarily unavailable.', verified: 'verified',
+    storeNames: { 'mediamarkt-at': 'MediaMarkt Austria', 'alza-at': 'Alza.at', 'electronic4you-at': 'electronic4you.at', other: 'Other / marketplace seller' },
     storeDetails: {
-      'mediamarkt-at': {
-        summary: 'Для небольших устройств MediaMarkt рекомендует обратиться в сервисный центр с устройством и, если сохранился, чеком. По заказам маркетплейса нужно обращаться к продавцу товара.',
-        source: 'Ремонт и сервис MediaMarkt Austria'
-      },
-      'alza-at': {
-        summary: 'Alza просит создать онлайн-заявку и подробно описать неисправность. Решение принимается после оценки авторизованным сервисным центром.',
-        source: 'Сервис и рекламации Alza.at'
-      },
-      'electronic4you-at': {
-        summary: 'Гарантийное обслуживание может проводить производитель или electronic4you. Магазин рекомендует сначала связаться с сервисным центром производителя.',
-        source: 'Гарантийный сервис electronic4you'
-      },
-      other: {
-        summary: 'Проверенные правила магазина не выбраны. В обращении будет просьба к продавцу или производителю уточнить порядок обслуживания.',
-        source: ''
-      }
+      'mediamarkt-at': { summary: 'For small devices, MediaMarkt recommends bringing the device and, if available, the invoice to a repair center. Marketplace orders should go to the marketplace seller.', sources: ['MediaMarkt Austria repair FAQ', 'MediaMarkt Austria warranty FAQ'] },
+      'alza-at': { summary: 'Alza asks customers to open an online complaint case and describe the defect. Items can be brought to its Vienna branch or sent after filing; the outcome depends on assessment.', sources: ['Alza.at service and complaints', 'Alza.at complaint rules'] },
+      'electronic4you-at': { summary: 'Use electronic4you’s repair form or contact the manufacturer’s service center directly. Available remedies depend on assessment and the retailer’s terms.', sources: ['electronic4you repair service', 'electronic4you terms and conditions'] },
+      other: { summary: 'No verified store policy is selected. The request will ask the seller or manufacturer to confirm the applicable service steps.', sources: [] }
     },
     releases: [
-      { version: 'v0.4.0', date: 'Последняя версия', heading: 'Рекомендации магазинов Австрии', bullets: ['Выберите MediaMarkt Austria, Alza.at, electronic4you.at или другого продавца, чтобы учесть опубликованные рекомендации магазина.', 'Показываем источник правил и не делаем выводов о праве на гарантию.', 'Сохранили уточняющий вопрос и возможность скопировать обращение.'] },
-      { version: 'v0.3.0', date: 'Черновики с учётом магазина', heading: 'Обращения для разных продавцов', bullets: ['Учитываем опубликованные рекомендации выбранного магазина.', 'Показываем источники и используем нейтральный вариант для других продавцов.'] },
-      { version: 'v0.2.0', date: 'MVP SupportDraft', heading: 'Черновики обращений в поддержку', bullets: ['Превращаем описание проблем с устройствами и онлайн-сервисами в понятное обращение.', 'Задаём один уточняющий вопрос, если важных деталей не хватает.', 'Готовое обращение можно скопировать и отправить в поддержку.'] },
-      { version: 'v0.1.0', date: 'Первый прототип', heading: 'Технический прототип BugBrief', bullets: ['Превращаем описание ошибки в задачу для разработчика.', 'Храним API-ключ на сервере и используем один запрос к Responses API на обращение.'] }
+      { version: 'v0.5.0', date: 'Current version', heading: 'Action plans and preferred outcomes', bullets: ['Choose a new replacement item or a refund as your preference.', 'Get store-specific next steps and a ready-to-send German letter.', 'The requested outcome remains subject to the store’s assessment.'] },
+      { version: 'v0.4.0', date: 'Austrian retailers', heading: 'MediaMarkt Austria, Alza.at, electronic4you.at', bullets: ['Use Austrian retailer guidance and show official policy sources.'] },
+      { version: 'v0.3.0', date: 'Store-aware drafts', heading: 'Retailer-specific support drafts', bullets: ['Tailor recommendations to the selected store’s published guidance.', 'Use a neutral fallback for other sellers.'] },
+      { version: 'v0.2.0', date: 'SupportDraft MVP', heading: 'General support request drafts', bullets: ['Turn problem descriptions into clear support requests.', 'Ask one focused question when key details are missing.', 'Copy the finished request to share with support.'] },
+      { version: 'v0.1.0', date: 'Initial prototype', heading: 'BugBrief technical spike', bullets: ['Turn rough bug reports into developer-ready issue drafts.', 'Keep the API key on the server.'] }
+    ]
+  },
+  de: {
+    title: 'SupportDraft — Handlungsschritte und Supportschreiben', brandLabel: 'SupportDraft Startseite', topNote: 'Klare Anfragen. Besserer Support.',
+    eyebrow: 'VOM PROBLEM ZUR SUPPORTANFRAGE', titleLineOne: 'Brauchen Sie Hilfe?', titleLineTwo: 'Erklären Sie es klar.',
+    intro: 'Wählen Sie den Händler und Ihr bevorzugtes Ergebnis aus und beschreiben Sie das Problem. SupportDraft schlägt passende nächste Schritte vor und erstellt ein deutsches Schreiben.',
+    workspaceLabel: 'Assistent für Supportanfragen', storeLabel: 'WO WURDE DAS GERÄT GEKAUFT?', chooseStore: 'Händler auswählen',
+    marketplaceNote: 'Bei Marketplace-Bestellungen von einem anderen Händler wählen Sie „Anderer Händler / Marketplace-Verkäufer“.',
+    emptyStoreSummary: 'Wählen Sie einen Händler, um die berücksichtigten Serviceinformationen zu sehen.', outcomeLabel: 'BEVORZUGTE LÖSUNG',
+    chooseOutcome: 'Bevorzugte Lösung auswählen', replacementOption: 'Austausch gegen ein neues Gerät', refundOption: 'Rückerstattung',
+    outcomeHint: 'Ihr Wunsch wird in die Anfrage aufgenommen. Der Händler bestätigt nach Prüfung, welche Möglichkeiten bestehen.',
+    problemLabel: 'BESCHREIBEN SIE DAS PROBLEM', problemPlaceholder: 'Was funktioniert nicht mehr? Wann ist es passiert und was haben Sie bereits versucht?',
+    examplesAriaLabel: 'Beispiele für Problembeschreibungen', examplesLabel: 'BEISPIEL AUSPROBIEREN', clearExample: 'Klare Beschreibung', unclearExample: 'Unklare Beschreibung',
+    responseLabel: 'SupportDraft Antwort', resultReady: 'HANDLUNGSPLAN UND SCHREIBEN', resultClarification: 'EINE ANGABE FEHLT NOCH',
+    resultError: 'ANTWORT KONNTE NICHT ERSTELLT WERDEN', resultLoading: 'EMPFEHLUNGEN WERDEN ERSTELLT', loadingContent: 'Prüfe, welche Angaben noch fehlen könnten…',
+    actionPlanTitle: 'Empfohlene nächste Schritte', letterTitle: 'Versandfertiges Schreiben auf Deutsch', submit: 'Plan und Schreiben erstellen', submitLoading: 'Empfehlungen werden erstellt…',
+    clarificationLabel: 'BEANTWORTEN SIE DIE FRAGE', clarificationPlaceholder: 'Ergänzen Sie die fehlende Angabe…',
+    clarificationHelp: 'SupportDraft verwendet Ihre Antwort für den Plan und das Schreiben.', clarification: 'Anfrage fertigstellen', clarificationLoading: 'Anfrage wird fertiggestellt…',
+    copyLetter: 'Schreiben kopieren', copied: 'Kopiert', footerTagline: 'Ihre Angaben — klar für den Support formuliert.',
+    versionHistory: 'Versionsverlauf', closeVersionHistory: 'Versionsverlauf schließen', languageLabel: 'Sprache',
+    networkError: 'Der Server ist nicht erreichbar. Bitte versuchen Sie es erneut.', storesUnavailable: 'Händlerinformationen sind vorübergehend nicht verfügbar.', verified: 'geprüft am',
+    storeNames: { 'mediamarkt-at': 'MediaMarkt Österreich', 'alza-at': 'Alza.at', 'electronic4you-at': 'electronic4you.at', other: 'Anderer Händler / Marketplace-Verkäufer' },
+    storeDetails: {
+      'mediamarkt-at': { summary: 'Bei kleinen Geräten empfiehlt MediaMarkt, das Gerät und wenn möglich den Kaufbeleg zu einem Reparaturzentrum zu bringen. Bei Marketplace-Bestellungen wenden Sie sich an den Verkäufer.', sources: ['MediaMarkt Österreich Reparatur-FAQ', 'MediaMarkt Österreich Gewährleistungs-FAQ'] },
+      'alza-at': { summary: 'Alza bittet um eine Online-Reklamation mit Fehlerbeschreibung. Das Gerät kann nach Anmeldung in die Wiener Filiale gebracht oder eingesendet werden; die Lösung hängt von der Prüfung ab.', sources: ['Alza.at Service und Reklamationen', 'Alza.at Reklamationsordnung'] },
+      'electronic4you-at': { summary: 'Verwenden Sie das Reparaturformular von electronic4you oder wenden Sie sich direkt an den Hersteller-Service. Welche Lösung möglich ist, hängt von der Prüfung und den Bedingungen ab.', sources: ['electronic4you Reparaturservice', 'electronic4you AGB'] },
+      other: { summary: 'Es wurde keine geprüfte Händlerrichtlinie ausgewählt. Die Anfrage bittet den Verkäufer oder Hersteller um Auskunft zum passenden Ablauf.', sources: [] }
+    },
+    releases: [
+      { version: 'v0.5.0', date: 'Aktuelle Version', heading: 'Handlungsplan und bevorzugte Lösung', bullets: ['Wählen Sie Austausch gegen ein neues Gerät oder Rückerstattung als Ihren Wunsch.', 'Erhalten Sie händlerspezifische nächste Schritte und ein fertiges deutsches Schreiben.', 'Die gewünschte Lösung hängt von der Prüfung durch den Händler ab.'] },
+      { version: 'v0.4.0', date: 'Österreichische Händler', heading: 'MediaMarkt Österreich, Alza.at, electronic4you.at', bullets: ['Berücksichtigt österreichische Händlerinformationen und zeigt offizielle Quellen.'] },
+      { version: 'v0.3.0', date: 'Händlerspezifische Entwürfe', heading: 'Supportanfragen für verschiedene Händler', bullets: ['Empfehlungen berücksichtigen die veröffentlichten Hinweise des ausgewählten Händlers.', 'Für andere Verkäufer gilt eine neutrale Rückfrage.'] },
+      { version: 'v0.2.0', date: 'SupportDraft MVP', heading: 'Allgemeine Supportanfragen', bullets: ['Formuliert Problembeschreibungen als klare Supportanfragen.', 'Stellt eine gezielte Rückfrage, wenn wichtige Angaben fehlen.', 'Ermöglicht das Kopieren der fertigen Anfrage.'] },
+      { version: 'v0.1.0', date: 'Erster Prototyp', heading: 'Technischer BugBrief-Prototyp', bullets: ['Erstellt aus Fehlerbeschreibungen übersichtliche Aufgaben für Entwickler.', 'Speichert den API-Schlüssel auf dem Server.'] }
     ]
   }
 };
 
-let currentLanguage = localStorage.getItem('supportdraft-language') === 'ru' ? 'ru' : 'en';
+const supportedLanguages = Object.keys(translations);
+const storedLanguage = localStorage.getItem('supportdraft-language');
+let currentLanguage = supportedLanguages.includes(storedLanguage) ? storedLanguage : 'ru';
 let originalReport = '';
 let selectedStore = '';
+let selectedOutcome = '';
 let stores = [];
 let storeLoadFailed = false;
 let resultState = 'ready';
@@ -187,12 +149,30 @@ function updateCharCount() {
 }
 
 function renderReleaseNotes() {
-  releaseList.innerHTML = translations[currentLanguage].releases.map((release) => `
-    <li class="release-entry">
-      <div class="release-meta"><span class="release-version">${release.version}</span><span class="release-date">${release.date}</span></div>
-      <h3>${release.heading}</h3>
-      <ul>${release.bullets.map((bullet) => `<li>${bullet}</li>`).join('')}</ul>
-    </li>`).join('');
+  releaseList.replaceChildren();
+  for (const release of translations[currentLanguage].releases) {
+    const item = document.createElement('li');
+    item.className = 'release-entry';
+    const meta = document.createElement('div');
+    meta.className = 'release-meta';
+    const version = document.createElement('span');
+    version.className = 'release-version';
+    version.textContent = release.version;
+    const date = document.createElement('span');
+    date.className = 'release-date';
+    date.textContent = release.date;
+    meta.append(version, date);
+    const heading = document.createElement('h3');
+    heading.textContent = release.heading;
+    const list = document.createElement('ul');
+    for (const bullet of release.bullets) {
+      const line = document.createElement('li');
+      line.textContent = bullet;
+      list.append(line);
+    }
+    item.append(meta, heading, list);
+    releaseList.append(item);
+  }
 }
 
 function updateStoreOptions() {
@@ -204,38 +184,38 @@ function updateStoreOptions() {
 function updateSelectedStore() {
   const store = stores.find((item) => item.id === storeInput.value);
   const details = translations[currentLanguage].storeDetails[store?.id];
-
   if (!store) {
     storePolicySummary.textContent = storeLoadFailed ? text('storesUnavailable') : text('emptyStoreSummary');
-    storePolicyLink.hidden = true;
-    storePolicyLink.href = '#';
-    storePolicyLink.textContent = '';
+    storePolicySources.replaceChildren();
     return;
   }
 
   storePolicySummary.textContent = details?.summary || store.summary;
-  storePolicyLink.hidden = !store.sourceUrl;
-  storePolicyLink.href = store.sourceUrl || '#';
-  if (!store.sourceUrl) {
-    storePolicyLink.textContent = '';
-    return;
-  }
-
-  const date = currentLanguage === 'ru'
-    ? new Intl.DateTimeFormat('ru-RU').format(new Date(`${store.verifiedOn}T00:00:00`))
-    : store.verifiedOn;
-  storePolicyLink.textContent = `${details?.source || store.sourceLabel} · ${text('verified')} ${date}`;
+  storePolicySources.replaceChildren();
+  (store.sources || []).forEach((source, index) => {
+    const link = document.createElement('a');
+    link.href = source.url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    const label = details?.sources[index] || source.label;
+    const verifiedDate = currentLanguage === 'ru'
+      ? new Intl.DateTimeFormat('ru-RU').format(new Date(`${store.verifiedOn}T00:00:00`))
+      : currentLanguage === 'de'
+        ? new Intl.DateTimeFormat('de-AT').format(new Date(`${store.verifiedOn}T00:00:00`))
+        : store.verifiedOn;
+    link.textContent = `${label} · ${text('verified')} ${verifiedDate}`;
+    storePolicySources.append(link);
+  });
 }
 
 function updateResultHeading() {
-  const labelKey = {
+  const labelKeys = {
     ready: 'resultReady',
     clarification: 'resultClarification',
     error: 'resultError',
     loading: 'resultLoading'
-  }[resultState];
-  resultLabel.textContent = text(labelKey);
-  if (resultState === 'loading') resultContent.textContent = text('loadingContent');
+  };
+  resultLabel.textContent = text(labelKeys[resultState]);
 }
 
 function setButtonLabel(button, key) {
@@ -248,8 +228,6 @@ function applyLanguage() {
   document.documentElement.lang = currentLanguage;
   document.title = dictionary.title;
   document.querySelector('.brand').setAttribute('aria-label', dictionary.brandLabel);
-  document.querySelector('#top-note').textContent = dictionary.topNote;
-
   for (const element of document.querySelectorAll('[data-i18n]')) {
     element.textContent = dictionary[element.dataset.i18n];
   }
@@ -259,34 +237,28 @@ function applyLanguage() {
   for (const element of document.querySelectorAll('[data-i18n-aria-label]')) {
     element.setAttribute('aria-label', dictionary[element.dataset.i18nAriaLabel]);
   }
-
-  document.querySelector('#store-placeholder').textContent = dictionary.chooseStore;
-  document.querySelector('#marketplace-note').textContent = dictionary.marketplaceNote;
   updateStoreOptions();
   updateSelectedStore();
   updateCharCount();
   updateResultHeading();
   renderReleaseNotes();
-
   for (const button of languageButtons) {
     const isSelected = button.dataset.language === currentLanguage;
     button.classList.toggle('is-active', isSelected);
     button.setAttribute('aria-pressed', String(isSelected));
-    button.setAttribute('aria-label', button.dataset.language === 'ru' ? dictionary.chooseRussian : dictionary.chooseEnglish);
   }
-
   if (loadingButton) {
-    const key = loadingButton.id === 'clarification-button' ? 'clarificationLoading' : 'submitLoading';
-    setButtonLabel(loadingButton, key);
+    setButtonLabel(loadingButton, loadingButton.id === 'clarification-button' ? 'clarificationLoading' : 'submitLoading');
   } else {
     setButtonLabel(submitButton, 'submit');
     setButtonLabel(clarificationButton, 'clarification');
   }
-  if (!copyButton.hidden) copyButton.textContent = requestWasCopied ? dictionary.copied : dictionary.copyRequest;
+  if (!copyButton.hidden) copyButton.textContent = requestWasCopied ? text('copied') : text('copyLetter');
 }
 
 function setLanguage(language) {
-  currentLanguage = language === 'ru' ? 'ru' : 'en';
+  if (!supportedLanguages.includes(language)) return;
+  currentLanguage = language;
   localStorage.setItem('supportdraft-language', currentLanguage);
   applyLanguage();
 }
@@ -312,13 +284,13 @@ async function loadStorePolicies() {
   }
 }
 
-async function requestTriage(report, store, clarification = '') {
+async function requestTriage(report, store, preferredOutcome, clarification = '') {
   let response;
   try {
     response = await fetch('/api/triage', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ report, store, clarification, language: currentLanguage })
+      body: JSON.stringify({ report, store, preferredOutcome, clarification, language: currentLanguage })
     });
   } catch {
     throw new Error(text('networkError'));
@@ -330,13 +302,15 @@ async function requestTriage(report, store, clarification = '') {
 
 function showLoading(button) {
   loadingButton = button;
-  const loadingKey = button.id === 'clarification-button' ? 'clarificationLoading' : 'submitLoading';
   button.disabled = true;
-  setButtonLabel(button, loadingKey);
+  setButtonLabel(button, button.id === 'clarification-button' ? 'clarificationLoading' : 'submitLoading');
   result.hidden = false;
   result.classList.add('loading');
   resultState = 'loading';
   updateResultHeading();
+  questionContent.hidden = true;
+  actionPlanSection.hidden = true;
+  letterSection.hidden = true;
   copyButton.hidden = true;
   requestWasCopied = false;
 }
@@ -349,14 +323,30 @@ function clearLoading(button) {
 }
 
 function showTriageResult(data) {
-  resultState = data.status === 'needs_clarification' ? 'clarification' : 'ready';
+  const needsClarification = data.status === 'needs_clarification';
+  resultState = needsClarification ? 'clarification' : 'ready';
   updateResultHeading();
-  resultContent.textContent = data.content;
-  copyButton.hidden = data.status !== 'ready';
+  questionContent.textContent = data.question;
+  questionContent.hidden = !needsClarification;
+  actionPlanContent.textContent = data.actionPlan;
+  actionPlanSection.hidden = needsClarification;
+  letterContent.textContent = data.letter;
+  letterSection.hidden = needsClarification;
+  copyButton.hidden = needsClarification;
   requestWasCopied = false;
-  if (!copyButton.hidden) copyButton.textContent = text('copyRequest');
-  clarificationForm.hidden = data.status !== 'needs_clarification';
-  if (data.status === 'needs_clarification') clarificationInput.focus();
+  if (!copyButton.hidden) copyButton.textContent = text('copyLetter');
+  clarificationForm.hidden = !needsClarification;
+  if (needsClarification) clarificationInput.focus();
+}
+
+function showError(error) {
+  resultState = 'error';
+  updateResultHeading();
+  questionContent.textContent = error.message || text('networkError');
+  questionContent.hidden = false;
+  actionPlanSection.hidden = true;
+  letterSection.hidden = true;
+  copyButton.hidden = true;
 }
 
 for (const button of languageButtons) {
@@ -376,6 +366,7 @@ document.querySelectorAll('[data-example-en]').forEach((button) => {
   button.addEventListener('click', () => {
     input.value = button.getAttribute(`data-example-${currentLanguage}`);
     storeInput.value = button.dataset.store || '';
+    outcomeInput.value = button.dataset.outcome || '';
     storeInput.dispatchEvent(new Event('change'));
     input.dispatchEvent(new Event('input'));
     input.focus();
@@ -384,11 +375,11 @@ document.querySelectorAll('[data-example-en]').forEach((button) => {
 
 copyButton.addEventListener('click', async () => {
   try {
-    await navigator.clipboard.writeText(resultContent.textContent);
+    await navigator.clipboard.writeText(letterContent.textContent);
     requestWasCopied = true;
     copyButton.textContent = text('copied');
   } catch {
-    copyButton.textContent = text('copyRequest');
+    copyButton.textContent = text('copyLetter');
   }
 });
 
@@ -399,16 +390,13 @@ form.addEventListener('submit', async (event) => {
 
   clarificationForm.hidden = true;
   selectedStore = storeInput.value;
+  selectedOutcome = outcomeInput.value;
   showLoading(submitButton);
-
   try {
-    const data = await requestTriage(originalReport, selectedStore);
+    const data = await requestTriage(originalReport, selectedStore, selectedOutcome);
     showTriageResult(data);
   } catch (error) {
-    resultState = 'error';
-    updateResultHeading();
-    resultContent.textContent = error.message || text('networkError');
-    copyButton.hidden = true;
+    showError(error);
   } finally {
     clearLoading(submitButton);
   }
@@ -421,13 +409,10 @@ clarificationForm.addEventListener('submit', async (event) => {
 
   showLoading(clarificationButton);
   try {
-    const data = await requestTriage(originalReport, selectedStore, clarification);
+    const data = await requestTriage(originalReport, selectedStore, selectedOutcome, clarification);
     showTriageResult(data);
   } catch (error) {
-    resultState = 'error';
-    updateResultHeading();
-    resultContent.textContent = error.message || text('networkError');
-    copyButton.hidden = true;
+    showError(error);
   } finally {
     clearLoading(clarificationButton);
   }

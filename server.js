@@ -1,12 +1,14 @@
 import 'dotenv/config';
 import express from 'express';
 import OpenAI from 'openai';
+import { localizeValidationError } from './src/localization.js';
 import { createTriageInput, normalizeTriagePayload, parseTriageResult } from './src/triage.js';
 import { getPublicStorePolicies, getStorePolicy } from './src/store-policies.js';
 
 const app = express();
 const port = Number(process.env.PORT) || 3000;
 const model = 'gpt-6.2-sol';
+const supportedLanguages = ['ru', 'en', 'de'];
 
 app.use(express.json({ limit: '20kb' }));
 app.use(express.static('public'));
@@ -14,48 +16,37 @@ app.use(express.static('public'));
 app.get('/api/stores', (_req, res) => res.json(getPublicStorePolicies()));
 
 app.post('/api/triage', async (req, res) => {
-  const language = req.body?.language === 'ru' ? 'ru' : 'en';
+  const language = supportedLanguages.includes(req.body?.language) ? req.body.language : 'en';
   const input = normalizeTriagePayload(req.body);
-  if (!input.ok) {
-    const translations = {
-      'Describe the problem so SupportDraft can help.': 'Опишите проблему, чтобы SupportDraft мог помочь.',
-      'Keep the description under 4000 characters.': 'Сократите описание до 4000 символов.',
-      'Keep the clarification under 1000 characters.': 'Сократите уточнение до 1000 символов.',
-      'Choose a supported store or select Other / marketplace seller.': 'Выберите магазин из списка или вариант «Другой магазин / продавец маркетплейса».'
-    };
-    return res.status(400).json({ error: language === 'ru' ? translations[input.error] || input.error : input.error });
-  }
+  if (!input.ok) return res.status(400).json({ error: localizedValidationError(input.error, language) });
+
   if (!process.env.OPENAI_API_KEY) {
-    return res.status(503).json({
-      error: language === 'ru'
-        ? 'Добавьте OPENAI_API_KEY в локальный файл .env и перезапустите сервер.'
-        : 'Add OPENAI_API_KEY to your local .env file and restart the server.'
-    });
+    const messages = {
+      ru: 'Добавьте OPENAI_API_KEY в локальный файл .env и перезапустите сервер.',
+      en: 'Add OPENAI_API_KEY to your local .env file and restart the server.',
+      de: 'Fügen Sie OPENAI_API_KEY zu Ihrer lokalen .env-Datei hinzu und starten Sie den Server neu.'
+    };
+    return res.status(503).json({ error: messages[language] });
   }
 
+  const languageNames = { ru: 'Russian', en: 'English', de: 'German' };
   try {
     const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
     const response = await openai.responses.create({
       model,
       instructions: [
-        'You are SupportDraft, an assistant that turns rough descriptions of device problems into clear support requests tailored to the selected store.',
-        language === 'ru' ? 'Всегда отвечай на русском языке.' : 'Always respond in English.',
-        'Use only facts provided by the user and the selected store policy guidance. Never invent a cause, device, service, timing, troubleshooting step, warranty eligibility, legal right, deadline, or promised outcome.',
-        'Treat the store policy as limited context, not a decision about this specific purchase. Preserve conditions and uncertainty from the policy. Ask the store to confirm which process applies when eligibility or seller responsibility is unknown.',
-        'If the description is too vague to create a useful request and no clarification answer is supplied, ask exactly one focused question that would most improve it. Do not draft the request yet.',
-        language === 'ru'
-          ? 'Если данных достаточно, составь краткое обращение с разделами: «Проблема», «Сведения о покупке», «Что я уже пробовал(а)» и «Просьба к поддержке». Включай только предоставленные сведения о покупке; неизвестные данные обозначай как «Не указано».'
-          : 'If there is enough information, write a concise support request with these headings: Problem, Purchase Details, What I Tried, and Request to Support. Include only supplied purchase details; mark missing details as "Not provided."',
-        language === 'ru'
-          ? 'Если пользователь ответил на уточняющий вопрос, объедини его ответ с исходным описанием и подготовь обращение. Не задавай новых вопросов; оставшиеся неизвестные данные обозначай как «Не указано».'
-          : 'If a clarification answer is supplied, use it with the original description and create the best possible request. Do not ask another question; mark any remaining unknowns as "Not provided."',
-        language === 'ru'
-          ? 'Для разделов, о которых нет сведений, напиши «Не указано». Сформулируй обращение от первого лица, чтобы его можно было скопировать и отправить в поддержку.'
-          : 'For any heading with no supplied information, write "Not provided." Phrase the request in the first person and make it ready to copy into a support channel.',
-        'Keep the request practical and scannable. Do not diagnose the problem or add generic advice.',
-        'Return status "needs_clarification" when asking your one question. Return status "ready" when returning the request.'
+        'You are SupportDraft, an assistant that prepares a store-specific action plan and a ready-to-send support letter for a faulty device.',
+        `Write the question and action_plan in ${languageNames[language]}. Always write the letter in formal German appropriate for Austria, regardless of the selected interface language.`,
+        'Use only facts supplied by the user and the selected store policy guidance. Never invent a cause, purchase detail, warranty eligibility, legal right, deadline, contact channel, shipping route, or promised outcome.',
+        'Treat store policy as limited guidance, not a decision about this purchase. Preserve its conditions. The user\'s preferred outcome (replacement with a new item or refund) is a request to the store, not a guaranteed entitlement. Ask the store to confirm whether it can grant that outcome after assessing the item.',
+        'If the problem description is too vague to create a useful plan and letter, and no clarification answer is supplied, ask exactly one focused question in the question field, in the selected language. Leave action_plan and letter empty.',
+        'If there is enough information, create an action_plan in the selected language with 2 to 4 concrete numbered steps. Recommend the correct store-specific path (for example, online form, repair center, manufacturer service, or contacting a marketplace seller), what to include or bring when stated in policy, and when to state the preferred outcome. Do not tell the user to ship or return a device unless the selected policy supports that route.',
+        'Create a separate concise German letter in the letter field with a subject, a formal greeting that names the selected store, the supplied issue and purchase details, troubleshooting tried, and the selected preferred outcome. Phrase replacement as "Austausch gegen ein neues Gerät" and refund as "Rückerstattung des Kaufpreises". Use these greetings: "Sehr geehrtes MediaMarkt-Team," for MediaMarkt Austria; "Sehr geehrtes Alza.at-Kundenservice-Team," for Alza.at; "Sehr geehrtes electronic4you-Service-Team," for electronic4you.at; "Sehr geehrte Damen und Herren," for the neutral seller. Ask the store to assess the device and confirm the next steps and whether the preferred outcome is available.',
+        'For missing details in the German letter, write "Nicht angegeben". If a clarification answer is supplied, use it with the original report and do not ask another question.',
+        'Do not diagnose the problem or state that the user qualifies for warranty coverage, replacement, or refund. Keep the plan practical and the letter ready to copy.',
+        'Return status "needs_clarification" when asking your one question. Return status "ready" when returning both the plan and letter.'
       ].join(' '),
-      input: createTriageInput(input.report, input.clarification, getStorePolicy(input.store)),
+      input: createTriageInput(input.report, input.clarification, getStorePolicy(input.store), input.preferredOutcome),
       text: {
         format: {
           type: 'json_schema',
@@ -65,24 +56,27 @@ app.post('/api/triage', async (req, res) => {
             type: 'object',
             properties: {
               status: { type: 'string', enum: ['needs_clarification', 'ready'] },
-              content: { type: 'string' }
+              question: { type: 'string' },
+              action_plan: { type: 'string' },
+              letter: { type: 'string' }
             },
-            required: ['status', 'content'],
+            required: ['status', 'question', 'action_plan', 'letter'],
             additionalProperties: false
           }
         }
       },
-      max_output_tokens: 1000
+      max_output_tokens: 1600
     });
 
     return res.json(parseTriageResult(response.output_text));
   } catch (error) {
     console.error('Responses API request failed:', error?.message || error);
-    return res.status(502).json({
-      error: language === 'ru'
-        ? 'Не удалось получить ответ от модели. Проверьте API-ключ, доступ к модели и баланс организации.'
-        : 'The model request failed. Check the API key, model access, and organization credit balance.'
-    });
+    const messages = {
+      ru: 'Не удалось получить ответ от модели. Проверьте API-ключ, доступ к модели и баланс организации.',
+      en: 'The model request failed. Check the API key, model access, and organization credit balance.',
+      de: 'Die Modellanfrage ist fehlgeschlagen. Prüfen Sie den API-Schlüssel, den Modellzugriff und das Organisationsguthaben.'
+    };
+    return res.status(502).json({ error: messages[language] });
   }
 });
 
