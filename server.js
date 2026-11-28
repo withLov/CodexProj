@@ -1,12 +1,14 @@
 import 'dotenv/config';
 import express from 'express';
 import OpenAI from 'openai';
+import { localizeValidationError } from './src/localization.js';
 import { createTriageInput, normalizeTriagePayload, parseTriageResult } from './src/triage.js';
 import { getPublicStorePolicies } from './src/store-policies.js';
 
 const app = express();
 const port = Number(process.env.PORT) || 3000;
 const model = process.env.OPENAI_MODEL || 'gpt-6.2-sol';
+const supportedLanguages = ['ru', 'en', 'de'];
 
 app.use(express.json({ limit: '7mb' }));
 app.use(express.static('public'));
@@ -41,10 +43,16 @@ const instructions = [
 ].join(' ');
 
 app.post('/api/triage', async (req, res) => {
+  const language = supportedLanguages.includes(req.body?.lang) ? req.body.lang : 'de';
   const input = normalizeTriagePayload(req.body);
-  if (!input.ok) return res.status(400).json({ error: input.error });
+  if (!input.ok) return res.status(400).json({ error: localizeValidationError(input.error, language) });
   if (!process.env.OPENAI_API_KEY) {
-    return res.status(503).json({ error: 'Add OPENAI_API_KEY to your local .env file and restart the server.' });
+    const messages = {
+      ru: 'Добавьте OPENAI_API_KEY в локальный файл .env и перезапустите сервер.',
+      en: 'Add OPENAI_API_KEY to your local .env file and restart the server.',
+      de: 'Fügen Sie OPENAI_API_KEY zu Ihrer lokalen .env-Datei hinzu und starten Sie den Server neu.'
+    };
+    return res.status(503).json({ error: messages[language] });
   }
 
   try {
@@ -67,7 +75,12 @@ app.post('/api/triage', async (req, res) => {
     return res.json(parseTriageResult(response.output_text));
   } catch (error) {
     console.error('Responses API request failed:', error?.message || error);
-    return res.status(502).json({ error: 'The model request failed. Check the API key, model access, and organization credit balance.' });
+    const messages = {
+      ru: 'Не удалось получить ответ от модели. Проверьте API-ключ, доступ к модели и баланс организации.',
+      en: 'The model request failed. Check the API key, model access, and organization credit balance.',
+      de: 'Die Modellanfrage ist fehlgeschlagen. Prüfen Sie den API-Schlüssel, den Modellzugriff und das Organisationsguthaben.'
+    };
+    return res.status(502).json({ error: messages[language] });
   }
 });
 
