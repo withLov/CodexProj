@@ -1,6 +1,6 @@
 # SupportDraft
 
-SupportDraft turns rough descriptions of device and online service problems into clear customer support requests. When key details are missing, it asks one focused question before drafting. The **Version history** button on the page summarizes the prototype releases. See [the product brief](docs/PRODUCT_BRIEF.md) for the selected idea and demo criteria.
+SupportDraft turns rough descriptions of device problems into store-aware support requests. Choose MediaMarkt Austria, Alza.at, electronic4you.at, or another seller; the app uses a verified public service summary and links to its source. It does not decide warranty eligibility. When key details are missing, it asks one focused question before drafting. The **Version history** button summarizes prototype releases. See [the product brief](docs/PRODUCT_BRIEF.md) for the selected idea and demo criteria.
 
 The prototype uses one OpenAI Responses API SDK call per submitted message. The API key stays on the server.
 
@@ -17,7 +17,7 @@ The prototype uses one OpenAI Responses API SDK call per submitted message. The 
 
 4. If you want to run the current prototype, create `.env` only if it does not already exist, add your API key, then use `npm.cmd run dev` and open <http://localhost:3000>.
 
-The prototype defaults to `gpt-6.2-sol`. Set `OPENAI_MODEL=gpt-6.2-astra` in `.env` to use Astra through the API. `.env` is ignored by Git.
+The prototype uses `gpt-6.2-sol`. `.env` is ignored by Git.
 
 ## Team workflow
 

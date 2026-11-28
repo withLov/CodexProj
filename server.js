@@ -2,13 +2,16 @@ import 'dotenv/config';
 import express from 'express';
 import OpenAI from 'openai';
 import { createTriageInput, normalizeTriagePayload, parseTriageResult } from './src/triage.js';
+import { getPublicStorePolicies, getStorePolicy } from './src/store-policies.js';
 
 const app = express();
 const port = Number(process.env.PORT) || 3000;
-const model = process.env.OPENAI_MODEL || 'gpt-6.2-sol';
+const model = 'gpt-6.2-sol';
 
 app.use(express.json({ limit: '20kb' }));
 app.use(express.static('public'));
+
+app.get('/api/stores', (_req, res) => res.json(getPublicStorePolicies()));
 
 app.post('/api/triage', async (req, res) => {
   const input = normalizeTriagePayload(req.body);
@@ -22,17 +25,18 @@ app.post('/api/triage', async (req, res) => {
     const response = await openai.responses.create({
       model,
       instructions: [
-        'You are SupportDraft, an assistant that turns rough descriptions of device or online service problems into clear customer support requests.',
+        'You are SupportDraft, an assistant that turns rough descriptions of device problems into clear support requests tailored to the selected store.',
         'Always respond in English.',
-        'Use only facts provided by the user. Never invent a cause, device, service, timing, troubleshooting step, or promised outcome.',
+        'Use only facts provided by the user and the selected store policy guidance. Never invent a cause, device, service, timing, troubleshooting step, warranty eligibility, legal right, deadline, or promised outcome.',
+        'Treat the store policy as limited context, not a decision about this specific purchase. Preserve conditions and uncertainty from the policy. Ask the store to confirm which process applies when eligibility or seller responsibility is unknown.',
         'If the description is too vague to create a useful request and no clarification answer is supplied, ask exactly one focused question that would most improve it. Do not draft the request yet.',
-        'If there is enough information, write a concise support request with these headings: Problem, When It Happens, What I Tried, and What I Need from Support.',
+        'If there is enough information, write a concise support request with these headings: Problem, Purchase Details, What I Tried, and Request to Support. Include only supplied purchase details; mark missing details as "Not provided."',
         'If a clarification answer is supplied, use it with the original description and create the best possible request. Do not ask another question; mark any remaining unknowns as "Not provided."',
         'For any heading with no supplied information, write "Not provided." Phrase the request in the first person and make it ready to copy into a support channel.',
         'Keep the request practical and scannable. Do not diagnose the problem or add generic advice.',
         'Return status "needs_clarification" when asking your one question. Return status "ready" when returning the request.'
       ].join(' '),
-      input: createTriageInput(input.report, input.clarification),
+      input: createTriageInput(input.report, input.clarification, getStorePolicy(input.store)),
       text: {
         format: {
           type: 'json_schema',

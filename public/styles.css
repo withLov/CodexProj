@@ -23,7 +23,7 @@ body {
   color: var(--ink);
 }
 
-button, textarea { font: inherit; }
+button, textarea, select { font: inherit; }
 
 .shell {
   width: min(100% - 48px, 1040px);
@@ -112,6 +112,23 @@ textarea {
   color: var(--ink);
   font: 500 17px/1.6 'DM Sans', sans-serif;
 }
+
+select {
+  width: 100%;
+  min-height: 46px;
+  margin-bottom: 2px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.store-policy-note { margin: 9px 0 22px; color: var(--muted); font-size: 11px; line-height: 1.6; }
+.store-policy-note p { margin: 0; }
+.store-policy-note a { display: inline-block; margin-top: 4px; color: var(--green); font-weight: 600; text-underline-offset: 2px; }
+.store-policy-note a[hidden] { display: none; }
 
 textarea::placeholder { color: #b0b1aa; }
 
