@@ -14,7 +14,7 @@ The MVP uses sample situations and one OpenAI Responses API call per submission.
 - Expected result: A concise draft stating the problem, timing, troubleshooting already tried, and the help requested; unknown details are marked as not provided
 - Unclear input: "It doesn't work. Help."
 - Clarifying question: Ask what is not working and what the user was trying to do
-- Acceptance criteria: Complete and unclear-input flows are demoable; the result uses only user-provided facts; the API key remains server-side
+- Acceptance criteria: Complete and unclear-input flows are demoable; the result uses only user-provided facts; the API key remains server-side; users can open a version history from the page and see a short summary of changes
 ## Constraints from the event
 
 - Build an app or agent that completes one useful task with the OpenAI API.

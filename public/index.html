@@ -58,8 +58,40 @@
 
       <footer class="footer">
         <span>Your facts, clearly explained to support.</span>
-        <span class="model-tag">OPENAI RESPONSES API</span>
+        <div class="footer-actions">
+          <button id="release-notes-button" class="release-notes-button" type="button" aria-haspopup="dialog">Version history</button>
+          <span class="model-tag">OPENAI RESPONSES API</span>
+        </div>
       </footer>
     </main>
+
+    <dialog id="release-dialog" class="release-dialog" aria-labelledby="release-title">
+      <div class="release-dialog-header">
+        <div>
+          <p class="eyebrow">SUPPORTDRAFT</p>
+          <h2 id="release-title">Version history</h2>
+        </div>
+        <button id="release-close-button" class="release-close-button" type="button" aria-label="Close version history">×</button>
+      </div>
+      <ol class="release-list">
+        <li class="release-entry">
+          <div class="release-meta"><span class="release-version">v0.2.0</span><span class="release-date">Latest</span></div>
+          <h3>SupportDraft MVP</h3>
+          <ul>
+            <li>Turn device and online service problems into clear support requests.</li>
+            <li>Ask one focused follow-up question when key details are missing.</li>
+            <li>Copy the finished request to share with support.</li>
+          </ul>
+        </li>
+        <li class="release-entry">
+          <div class="release-meta"><span class="release-version">v0.1.0</span><span class="release-date">Initial prototype</span></div>
+          <h3>BugBrief technical spike</h3>
+          <ul>
+            <li>Turn rough software bug reports into developer-ready issue drafts.</li>
+            <li>Keep the API key on the server and use one Responses API call per request.</li>
+          </ul>
+        </li>
+      </ol>
+    </dialog>
   </body>
 </html>

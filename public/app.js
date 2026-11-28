@@ -9,7 +9,16 @@ const result = document.querySelector('#result');
 const resultContent = document.querySelector('#result-content');
 const resultLabel = document.querySelector('#result-label');
 const copyButton = document.querySelector('#copy-button');
+const releaseDialog = document.querySelector('#release-dialog');
+const releaseNotesButton = document.querySelector('#release-notes-button');
+const releaseCloseButton = document.querySelector('#release-close-button');
 let originalReport = '';
+
+releaseNotesButton.addEventListener('click', () => releaseDialog.showModal());
+releaseCloseButton.addEventListener('click', () => releaseDialog.close());
+releaseDialog.addEventListener('click', (event) => {
+  if (event.target === releaseDialog) releaseDialog.close();
+});
 
 input.addEventListener('input', () => {
   charCount.textContent = `${input.value.length} / ${input.maxLength}`;
