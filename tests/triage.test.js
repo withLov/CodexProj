@@ -9,6 +9,7 @@ import {
   parseTriageResult
 } from '../src/triage.js';
 import { getPublicStorePolicies } from '../src/store-policies.js';
+import { getPolicyReferences } from '../src/policy-repository.js';
 
 const validPayload = (overrides = {}) => ({
   report: 'My headphones stopped working after two months.',
@@ -43,7 +44,7 @@ test('trims description and clarification within their limits', () => {
     clarification: ` ${'b'.repeat(CLARIFICATION_MAX_LENGTH)} `
   }));
   assert.equal(result.ok, true);
-  assert.equal(result.report.length, REPORT_MAX_LENGTH);
+  assert.equal(result.text.length, REPORT_MAX_LENGTH);
   assert.equal(result.clarification.length, CLARIFICATION_MAX_LENGTH);
 });
 
@@ -74,15 +75,18 @@ test('builds input with retailer policy, remedy preference, clarification, and o
     followUp: true,
     previousLetter: 'Subject: Repair request'
   }));
-  const input = createTriageInput(normalized);
+  const references = getPolicyReferences({ retailerId: 'alza-at', retailerName: 'Alza.at', country: 'Austria' }).references;
+  const input = createTriageInput({ ...normalized, country: 'Austria' }, references);
   const details = input[0].content[0].text;
-  assert.match(details, /Selected complaint situation: The item stopped working/);
+  assert.match(details, /Selected situation: The item broke; the customer wants repair or replacement/);
   assert.match(details, /Selected store: Alza\.at/);
-  assert.match(details, /Customer's preferred outcome: refund of the purchase price/);
+  assert.match(details, /Customer's preferred outcome: refund/);
   assert.match(details, /Interface language for questions, action plan, and rights notes: ru/);
-  assert.match(details, /Requested language for the support letter: de/);
-  assert.match(details, /Customer's answer to the follow-up question:\nIt was purchased online\./);
+  assert.match(details, /Requested letter language: de/);
+  assert.match(details, /Customer's answer to the clarification question:\nIt was purchased online\./);
   assert.match(details, /Clarification question already asked:\nWas it purchased online\?/);
+  assert.match(details, /Jurisdiction: Austria/);
+  assert.match(details, /Source: https:\/\//);
   assert.match(details, /The previous letter that received no reply/);
   assert.deepEqual(input[0].content[1], {
     type: 'input_image',
@@ -93,9 +97,9 @@ test('builds input with retailer policy, remedy preference, clarification, and o
 
 test('publishes verified retailer sources and a neutral fallback', () => {
   const stores = getPublicStorePolicies();
-  assert.deepEqual(stores.map(({ id }) => id), ['mediamarkt-at', 'alza-at', 'electronic4you-at', 'other']);
-  assert.ok(stores.slice(0, 3).every(({ sources, verifiedOn }) => sources.length > 0 && sources.every(({ url }) => url.startsWith('https://')) && verifiedOn));
-  assert.deepEqual(stores[3].sources, []);
+  assert.deepEqual(stores.map(({ id }) => id), ['mediamarkt-at', 'mediamarkt-de', 'alza-at', 'electronic4you-at', 'other']);
+  assert.ok(stores.filter(({ id }) => id !== 'other').every(({ sources, verifiedOn }) => sources.length > 0 && sources.every(({ url }) => url.startsWith('https://')) && verifiedOn));
+  assert.deepEqual(stores.find(({ id }) => id === 'other').sources, []);
 });
 
 test('parses clarification questions with two to four answer options', () => {

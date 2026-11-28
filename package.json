@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node --watch server.js",
     "start": "node server.js",
-    "check": "node --check src/triage.js && node --check server.js && node --check public/app.js && node --test",
+    "check": "node --check server.js && node --check src/triage.js && node --check src/case-domain.js && node --check src/case-store.js && node --check src/case-intake.js && node --check src/case-questions.js && node --check src/policy-analysis.js && node --check src/policy-repository.js && node --check src/letter-generation.js && node --check src/letter-validation.js && node --check public/app.js && node --test",
     "setup:hooks": "node scripts/setup-hooks.js"
   },
   "engines": {
