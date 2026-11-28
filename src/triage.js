@@ -1,3 +1,5 @@
+import { getStorePolicy } from './store-policies.js';
+
 export const REPORT_MAX_LENGTH = 4000;
 export const IMAGE_MAX_BYTES = 4 * 1024 * 1024;
 
@@ -18,6 +20,7 @@ const IMAGE_DATA_URL = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+={0,2
 export function normalizeTriagePayload(payload) {
   const text = typeof payload?.text === 'string' ? payload.text.trim() : '';
   const situation = typeof payload?.situation === 'string' ? payload.situation : '';
+  const store = typeof payload?.store === 'string' ? payload.store.trim() : 'other';
   const recipient = typeof payload?.recipient === 'string' ? payload.recipient : '';
   const lang = typeof payload?.lang === 'string' ? payload.lang : '';
   const tone = typeof payload?.tone === 'string' ? payload.tone : '';
@@ -28,6 +31,7 @@ export function normalizeTriagePayload(payload) {
   if (!text) return { ok: false, error: 'Describe the purchase and what happened so SupportDraft can help.' };
   if (text.length > REPORT_MAX_LENGTH) return { ok: false, error: `Keep the description under ${REPORT_MAX_LENGTH} characters.` };
   if (!SITUATIONS.has(situation)) return { ok: false, error: 'Choose what happened before asking for a letter.' };
+  if (!getStorePolicy(store)) return { ok: false, error: 'Choose a supported store or select Other / marketplace seller.' };
   if (!RECIPIENTS.has(recipient)) return { ok: false, error: 'Choose who the letter should go to.' };
   if (!LANGUAGES.has(lang)) return { ok: false, error: 'Choose a supported letter language.' };
   if (!TONES.has(tone)) return { ok: false, error: 'Choose a supported letter tone.' };
@@ -41,13 +45,18 @@ export function normalizeTriagePayload(payload) {
     if (imageBytes > IMAGE_MAX_BYTES) return { ok: false, error: 'The photo must be 4 MB or smaller.' };
   }
 
-  return { ok: true, text, situation, recipient, lang, tone, followUp, previousLetter, image };
+  return { ok: true, text, situation, store, recipient, lang, tone, followUp, previousLetter, image };
 }
 
 export function createTriageInput(input) {
+  const storePolicy = getStorePolicy(input.store);
+  const policySources = (storePolicy?.sources || []).map(({ label, url }) => `${label}: ${url}`).join('\n');
   const details = [
     `Customer description: ${input.text}`,
     `Selected situation: ${SITUATION_LABELS[input.situation]}`,
+    `Selected store: ${storePolicy?.name || 'Other store / marketplace seller'}`,
+    `Store policy guidance: ${storePolicy?.guidance || 'No verified store-specific policy was provided. Do not assume any store rules.'}`,
+    policySources ? `Official policy sources:\n${policySources}` : '',
     `Recipient: ${input.recipient}`,
     `Requested letter language: ${input.lang}`,
     `Requested tone: ${input.tone}`,

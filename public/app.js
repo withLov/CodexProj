@@ -1,5 +1,8 @@
 const form = document.querySelector('#report-form');
 const input = document.querySelector('#report-input');
+const storeInput = document.querySelector('#store-input');
+const storePolicySummary = document.querySelector('#store-policy-summary');
+const storePolicySources = document.querySelector('#store-policy-sources');
 const submitButton = document.querySelector('#submit-button');
 const charCount = document.querySelector('#char-count');
 const situationError = document.querySelector('#situation-error');
@@ -25,14 +28,6 @@ const speechLanguage = document.querySelector('#speech-language');
 const voiceStatus = document.querySelector('#voice-status');
 const speechUnsupported = document.querySelector('#speech-unsupported');
 
-const situations = {
-  not_arrived: 'Package never arrived',
-  damaged: 'Arrived damaged',
-  defect: 'Broke — repair or replace',
-  return: 'Return within 14 days',
-  refund: 'Refund not received',
-  other: 'Something else'
-};
 const settings = { situation: '', recipient: 'seller', lang: 'de', tone: 'polite' };
 let imageDataUrl = '';
 let activeRecognition = null;
@@ -40,6 +35,40 @@ let lastSubmittedText = '';
 let lastGeneratedLetter = '';
 
 input.addEventListener('input', updateCharCount);
+
+async function loadStorePolicies() {
+  try {
+    const response = await fetch('/api/stores');
+    if (!response.ok) throw new Error('Store guidance is temporarily unavailable.');
+    const stores = await response.json();
+    for (const store of stores) {
+      if (store.id === 'other') continue;
+      const option = document.createElement('option');
+      option.value = store.id;
+      option.textContent = store.name;
+      storeInput.append(option);
+    }
+    const updateStoreContext = () => {
+      const store = stores.find((item) => item.id === storeInput.value);
+      storePolicySummary.textContent = store?.summary || 'No verified store-specific guidance is available.';
+      storePolicySources.replaceChildren();
+      for (const source of store?.sources || []) {
+        const link = document.createElement('a');
+        link.href = source.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = `${source.label} · verified ${store.verifiedOn}`;
+        storePolicySources.append(link);
+      }
+    };
+    storeInput.addEventListener('change', updateStoreContext);
+    updateStoreContext();
+  } catch (error) {
+    storePolicySummary.textContent = error.message;
+  }
+}
+
+loadStorePolicies();
 
 document.querySelectorAll('[data-situation]').forEach((card) => {
   card.addEventListener('click', () => {
@@ -179,6 +208,7 @@ function payloadFor(text, overrides = {}) {
   return {
     text,
     situation: settings.situation,
+    store: storeInput.value || 'other',
     recipient: settings.recipient,
     lang: settings.lang,
     tone: overrides.tone || settings.tone,

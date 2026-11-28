@@ -36,6 +36,17 @@
             <p id="situation-error" class="field-error" hidden>Choose what happened to continue.</p>
           </fieldset>
 
+          <div class="store-choice">
+            <label for="store-input">SHOP OR MARKETPLACE</label>
+            <select id="store-input" name="store" aria-label="Shop or marketplace">
+              <option value="other" selected>Other / marketplace seller</option>
+            </select>
+            <div class="store-policy-note">
+              <p id="store-policy-summary">Choose a store to see the policy context used for your draft.</p>
+              <div id="store-policy-sources" class="store-policy-sources"></div>
+            </div>
+          </div>
+
           <div class="field-heading"><label for="report-input">2. TELL US THE DETAILS</label><span class="optional-note">Include what you bought, when, and what you want.</span></div>
           <div class="text-entry">
             <textarea id="report-input" name="text" rows="5" maxlength="4000" placeholder="Describe the purchase and the problem in your own words…" required></textarea>

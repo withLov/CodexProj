@@ -7,6 +7,7 @@ import {
   normalizeTriagePayload,
   parseTriageResult
 } from '../src/triage.js';
+import { getPublicStorePolicies } from '../src/store-policies.js';
 
 const validPayload = (overrides = {}) => ({
   text: 'My headphones stopped working after two months.',
@@ -22,6 +23,13 @@ test('requires a description and valid letter settings', () => {
   assert.equal(normalizeTriagePayload(validPayload({ text: '  ' })).ok, false);
   assert.equal(normalizeTriagePayload(validPayload({ situation: 'unknown' })).ok, false);
   assert.equal(normalizeTriagePayload(validPayload({ lang: 'fr' })).ok, false);
+});
+
+test('keeps verified retailer sources available with a neutral fallback', () => {
+  const stores = getPublicStorePolicies();
+  assert.deepEqual(stores.map(({ id }) => id), ['mediamarkt-at', 'alza-at', 'electronic4you-at', 'other']);
+  assert.ok(stores.slice(0, 3).every(({ sources, verifiedOn }) => sources.length > 0 && sources.every(({ url }) => url.startsWith('https://')) && verifiedOn));
+  assert.deepEqual(stores[3].sources, []);
 });
 
 test('trims text and accepts text at the character limit', () => {
