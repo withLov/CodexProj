@@ -27,9 +27,9 @@ test('requires a description and valid letter settings', () => {
 
 test('keeps verified retailer sources available with a neutral fallback', () => {
   const stores = getPublicStorePolicies();
-  assert.deepEqual(stores.map(({ id }) => id), ['mediamarkt-at', 'alza-at', 'electronic4you-at', 'other']);
+  assert.deepEqual(stores.map(({ id }) => id), ['mediamarkt-at', 'mediamarkt-de', 'alza-at', 'electronic4you-at', 'other']);
   assert.ok(stores.slice(0, 3).every(({ sources, verifiedOn }) => sources.length > 0 && sources.every(({ url }) => url.startsWith('https://')) && verifiedOn));
-  assert.deepEqual(stores[3].sources, []);
+  assert.deepEqual(stores.find(({ id }) => id === 'other').sources, []);
 });
 
 test('trims text and accepts text at the character limit', () => {
