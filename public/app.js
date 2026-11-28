@@ -215,6 +215,7 @@ let latestLetter = '';
 let latestSubject = '';
 let lastClarification = '';
 let lastQuestion = '';
+let clarificationHistory = [];
 
 function text(key) {
   const languageIndex = { ru: 0, en: 1, de: 2 }[currentLanguage];
@@ -378,6 +379,7 @@ async function loadStorePolicies() {
 
 async function requestTriage(report, store, preferredOutcome, clarification = '', options = {}) {
   let response;
+  const answers = options.clarificationHistory || clarificationHistory;
   try {
     response = await fetch('/api/triage', {
       method: 'POST',
@@ -386,7 +388,8 @@ async function requestTriage(report, store, preferredOutcome, clarification = ''
         report,
         store,
         preferredOutcome,
-        clarification,
+        clarification: answers.length ? '' : clarification,
+        clarificationHistory: answers,
         clarificationQuestion: lastQuestion,
         situation: settings.situation,
         recipient: settings.recipient,
@@ -708,6 +711,7 @@ form.addEventListener('submit', async (event) => {
   clarificationForm.hidden = true;
   lastClarification = '';
   lastQuestion = '';
+  clarificationHistory = [];
   latestLetter = '';
   selectedStore = storeInput.value;
   selectedOutcome = outcomeInput.value;
@@ -727,10 +731,17 @@ clarificationForm.addEventListener('submit', async (event) => {
   const clarification = clarificationInput.value.trim();
   if (!clarification || !originalReport) return;
 
-  lastClarification = clarification;
+  const nextClarificationHistory = [
+    ...clarificationHistory,
+    { question: lastQuestion, answer: clarification }
+  ];
   showLoading(clarificationButton);
   try {
-    const data = await requestTriage(originalReport, selectedStore, selectedOutcome, clarification);
+    const data = await requestTriage(originalReport, selectedStore, selectedOutcome, '', {
+      clarificationHistory: nextClarificationHistory
+    });
+    clarificationHistory = nextClarificationHistory;
+    lastClarification = clarification;
     showTriageResult(data);
   } catch (error) {
     showError(error);

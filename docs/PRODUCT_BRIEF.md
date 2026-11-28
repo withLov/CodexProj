@@ -1,6 +1,6 @@
 # Product Direction: SupportDraft
 
-SupportDraft helps consumers in Austria or Germany turn a purchase problem into a retailer-aware action plan and a support letter. Users choose a store, a preferred remedy (replacement or refund), a recipient, letter language, and tone. The interface supports Russian, English, and German; users can dictate or attach one optional evidence photo.
+SupportDraft helps consumers in Austria or Germany turn a purchase problem into a retailer-aware action plan and a support letter. Users choose a store, a preferred remedy (replacement or refund), a recipient, assistance language, and tone. The interface supports Russian, English, and German; users can dictate or attach one optional evidence photo. Letters to Austrian retailers are always in German, with a translation in the selected assistance language when the user chooses Russian or English.
 
 The one-request browser flow supports six situations, asks a focused clarification question when needed, and returns next steps, a letter, and relevant general rights notes. A case-oriented API also extracts evidence-backed facts, retrieves country-specific policy and legal references, and validates generated letters. Users review and send all correspondence themselves. A selected remedy is a request for the retailer to assess, not a promised entitlement.
 
@@ -74,7 +74,7 @@ Users can choose a replacement or refund as their preferred outcome. The letter 
 - Users can request a replacement or refund while the agent makes clear that the retailer assesses the request.
 - Unknown retailers receive neutral guidance and an explicit warning that no verified retailer policy was available.
 - The browser flow shows source links, an action plan, and validation status. The API key stays on the server.
-- Letters are available in German, English, and Russian.
+- Plans and clarifications follow the selected assistance language; outgoing letters to Austrian retailers remain German and can include a user-language translation.
 
 ## MVP limitations
 

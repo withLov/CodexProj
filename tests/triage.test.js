@@ -53,6 +53,16 @@ test('rejects descriptions and clarification answers over their limits', () => {
   assert.equal(normalizeTriagePayload(validPayload({ clarification: 'a'.repeat(CLARIFICATION_MAX_LENGTH + 1) })).ok, false);
 });
 
+test('validates ordered clarification history and its size', () => {
+  assert.equal(normalizeTriagePayload(validPayload({
+    clarificationHistory: [{ question: 'Order number?', answer: 'MM-123' }]
+  })).ok, true);
+  assert.equal(normalizeTriagePayload(validPayload({ clarificationHistory: 'Order number: MM-123' })).ok, false);
+  assert.equal(normalizeTriagePayload(validPayload({
+    clarificationHistory: Array.from({ length: 9 }, (_, index) => ({ question: `Question ${index}`, answer: 'Answer' }))
+  })).ok, false);
+});
+
 test('validates follow-up context', () => {
   assert.equal(normalizeTriagePayload(validPayload({ followUp: true })).ok, false);
   assert.equal(normalizeTriagePayload(validPayload({ followUp: true, previousLetter: 'A'.repeat(6001) })).ok, false);
@@ -69,22 +79,27 @@ test('accepts supported image data URLs and rejects oversized or unsupported ima
 
 test('builds input with retailer policy, remedy preference, clarification, and optional image', () => {
   const normalized = normalizeTriagePayload(validPayload({
-    clarification: 'It was purchased online.',
+    letterLanguage: 'en',
+    clarificationHistory: [
+      { question: 'Was it purchased online?', answer: 'Yes, order MM-123.' },
+      { question: 'When did you buy it?', answer: '14 November 2026.' }
+    ],
     clarificationQuestion: 'Was it purchased online?',
     image: 'data:image/webp;base64,YWJj',
     followUp: true,
     previousLetter: 'Subject: Repair request'
   }));
   const references = getPolicyReferences({ retailerId: 'alza-at', retailerName: 'Alza.at', country: 'Austria' }).references;
-  const input = createTriageInput({ ...normalized, country: 'Austria' }, references);
+  const input = createTriageInput({ ...normalized, country: 'Austria', letterLanguage: 'de' }, references);
   const details = input[0].content[0].text;
   assert.match(details, /Selected situation: The item broke; the customer wants repair or replacement/);
   assert.match(details, /Selected store: Alza\.at/);
   assert.match(details, /Customer's preferred outcome: refund/);
-  assert.match(details, /Interface language for questions, action plan, and rights notes: ru/);
-  assert.match(details, /Requested letter language: de/);
-  assert.match(details, /Customer's answer to the clarification question:\nIt was purchased online\./);
-  assert.match(details, /Clarification question already asked:\nWas it purchased online\?/);
+  assert.match(details, /Interface language: ru/);
+  assert.match(details, /User-selected assistance and translation language: en/);
+  assert.match(details, /Language requested for the outgoing letter: de/);
+  assert.match(details, /Clarification history in order:\nQuestion 1: Was it purchased online\?\nCustomer answer 1: Yes, order MM-123\.\nQuestion 2: When did you buy it\?\nCustomer answer 2: 14 November 2026\./);
+  assert.match(details, /Most recent clarification question already asked:\nWas it purchased online\?/);
   assert.match(details, /Jurisdiction: Austria/);
   assert.match(details, /Source: https:\/\//);
   assert.match(details, /The previous letter that received no reply/);
@@ -110,6 +125,8 @@ test('parses clarification questions with two to four answer options', () => {
     action_plan: null,
     subject: null,
     body: null,
+    letter_language: 'German',
+    letter_translation: '',
     rights: null
   })), {
     type: 'question',
@@ -126,13 +143,16 @@ test('parses a ready letter and action plan, rejecting incomplete output', () =>
     options: null,
     action_plan: '1. Open an online complaint.\n2. Include the order number.',
     subject: 'Request for review',
-    body: 'Dear Alza.at customer service, please assess my headphones.',
+    body: 'Sehr geehrtes Alza.at-Kundenservice-Team, bitte prüfen Sie meine Kopfhörer.',
+    letter_language: 'German',
+    letter_translation: 'Dear Alza.at customer service, please review my headphones.',
     rights: ['For goods bought from a trader, EU legal guarantee rules may apply.']
-  })), {
+  }), 'German'), {
     type: 'letter',
     actionPlan: '1. Open an online complaint.\n2. Include the order number.',
     subject: 'Request for review',
-    letter: 'Dear Alza.at customer service, please assess my headphones.',
+    letter: 'Sehr geehrtes Alza.at-Kundenservice-Team, bitte prüfen Sie meine Kopfhörer.',
+    letterTranslation: 'Dear Alza.at customer service, please review my headphones.',
     rights: ['For goods bought from a trader, EU legal guarantee rules may apply.']
   });
   assert.throws(() => parseTriageResult(JSON.stringify({ type: 'letter', action_plan: '', subject: '', body: 'x', rights: [] })));

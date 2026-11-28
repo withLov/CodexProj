@@ -95,6 +95,7 @@ test('rejects generated letters citing references outside the retrieved set', ()
     subject: 'Support request',
     body: 'Please review my request.',
     language: 'English',
+    translation: '',
     supporting_references: [{ reference_id: 'made-up-law', claim_type: 'consumer_law', claim: 'A right applies.' }]
   }), customerCase, analysis), /unsupported letter reference/);
 });
@@ -130,8 +131,9 @@ test('case API performs intake, clarification, retrieval, letter generation, and
     },
     {
       subject: 'Request to review defective headphones',
-      body: 'Dear MediaMarkt Support,\n\nI bought Sony headphones on 14 November 2026. After one week, the left speaker stopped working. I would like to request a refund. I have the invoice and order number MM-12345. Please confirm the applicable next steps.\n\nKind regards',
-      language: 'English',
+      body: 'Sehr geehrtes MediaMarkt-Team,\n\nIch habe am 14. November 2026 Sony-Kopfhörer gekauft. Nach einer Woche funktionierte der linke Lautsprecher nicht mehr. Ich möchte um eine Rückerstattung bitten. Die Rechnung und Bestellnummer MM-12345 liegen vor. Bitte teilen Sie mir die nächsten Schritte mit.\n\nMit freundlichen Grüßen',
+      language: 'German',
+      translation: 'Subject: Request to review defective headphones\n\nDear MediaMarkt Support, I bought Sony headphones on 14 November 2026. After one week, the left speaker stopped working. I would like to request a refund. I have the invoice and order number MM-12345. Please confirm the applicable next steps.\n\nKind regards',
       supporting_references: [{
         reference_id: 'at-vgg-12',
         claim_type: 'consumer_law',
@@ -183,7 +185,9 @@ test('case API performs intake, clarification, retrieval, letter generation, and
   assert.equal(letterResponse.status, 200);
   const letter = await letterResponse.json();
   assert.equal(letter.status, 'validated');
-  assert.match(letter.generated_letter.body, /I would like to request a refund/);
+  assert.equal(letter.generated_letter.language, 'German');
+  assert.match(letter.generated_letter.body, /Ich möchte um eine Rückerstattung bitten/);
+  assert.match(letter.generated_letter.translation, /I would like to request a refund/);
 
   const caseResponse = await fetch(`${baseUrl}/api/cases/${created.case_id}`);
   const fullCase = await caseResponse.json();
@@ -193,10 +197,12 @@ test('case API performs intake, clarification, retrieval, letter generation, and
 
 test('triage route supplies verified references and allows unsupported rights to remain empty', async (context) => {
   let modelInput = '';
+  let modelInstructions = '';
   const openaiClient = {
     responses: {
       create: async (request) => {
         modelInput = request.input[0].content[0].text;
+        modelInstructions = request.instructions;
         return {
           output_text: JSON.stringify({
             type: 'letter',
@@ -204,7 +210,9 @@ test('triage route supplies verified references and allows unsupported rights to
             options: null,
             action_plan: 'Contact the retailer and ask them to confirm the applicable service route.',
             subject: 'Support request',
-            body: 'Please review my request.',
+            body: 'Sehr geehrtes MediaMarkt-Team, bitte prüfen Sie meinen Fall.',
+            letter_language: 'German',
+            letter_translation: 'Dear MediaMarkt team, please review my case.',
             rights: []
           })
         };
@@ -223,7 +231,8 @@ test('triage route supplies verified references and allows unsupported rights to
       situation: 'defect',
       store: 'mediamarkt-at',
       recipient: 'seller',
-      lang: 'de',
+      uiLanguage: 'ru',
+      letterLanguage: 'en',
       tone: 'polite',
       followUp: false
     })
@@ -232,9 +241,16 @@ test('triage route supplies verified references and allows unsupported rights to
   assert.equal(response.status, 200);
   const result = await response.json();
   assert.equal(result.type, 'letter');
+  assert.match(result.letter, /Sehr geehrtes MediaMarkt-Team/);
+  assert.match(result.letterTranslation, /Dear MediaMarkt team/);
   assert.match(result.actionPlan, /Contact the retailer/);
   assert.deepEqual(result.rights, []);
   assert.match(modelInput, /Jurisdiction: Austria/);
   assert.match(modelInput, /Verified policy and legal references for this jurisdiction/);
   assert.match(modelInput, /Source: https:\/\//);
+  assert.match(modelInput, /User-selected assistance and translation language: en/);
+  assert.match(modelInput, /Language requested for the outgoing letter: de/);
+  assert.match(modelInstructions, /outgoing letter body must always be in German/);
+  assert.match(modelInstructions, /translation of the complete letter/);
+  assert.match(modelInstructions, /Collect applicable missing details one question per turn in this order/);
 });

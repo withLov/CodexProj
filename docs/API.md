@@ -25,7 +25,7 @@ Request:
 }
 ```
 
-`retailer`, `country`, and `language` are optional when the message provides them. Supported countries are Austria and Germany; supported languages are German, English, and Russian. The model only extracts facts supported by an exact evidence span in the user message or a clarification answer.
+`retailer`, `country`, and `language` are optional when the message provides them. Supported countries are Austria and Germany; supported assistance languages are German, English, and Russian. For cases in Austria, generated outgoing letters use German; when another assistance language is selected, the response also includes a translation for the user. The model only extracts facts supported by an exact evidence span in the user message or a clarification answer.
 
 Response (`201 Created`):
 
@@ -96,7 +96,7 @@ Returns the complete case, status, analysis, missing information, and a letter o
 
 ## Compatibility endpoint
 
-`POST /api/triage` powers the current browser flow. It accepts the selected situation, retailer, preferred outcome, recipient, interface and letter languages, tone, clarification, optional follow-up context, and an optional JPEG, PNG, or WebP image. The model returns either a focused question or an action plan, letter, and relevant rights notes. New integrations should use the case workflow above.
+`POST /api/triage` powers the current browser flow. It accepts the selected situation, retailer, preferred outcome, recipient, interface and assistance languages, tone, clarification history, optional follow-up context, and an optional JPEG, PNG, or WebP image. Clarification turns can include `{ "question": "...", "answer": "..." }` entries so earlier answers remain available. The model returns either a focused question or an action plan, an outgoing letter, an optional user-language translation, and relevant rights notes. For an Austrian retailer, the outgoing letter is always German. New integrations should use the case workflow above.
 
 ## Error responses
 
