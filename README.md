@@ -1,6 +1,6 @@
 # SupportDraft
 
-SupportDraft turns rough descriptions of device and online service problems into clear customer support requests. When key details are missing, it asks one focused question before drafting. The **Version history** button on the page summarizes the prototype releases. See [the product brief](docs/PRODUCT_BRIEF.md) for the selected idea and demo criteria.
+SupportDraft turns rough descriptions of device problems into store-aware support requests. Choose ROZETKA, COMFY, Foxtrot, or another seller; the app uses a verified public policy summary and links to its source. It does not decide warranty eligibility. When key details are missing, it asks one focused question before drafting. The **Version history** button summarizes prototype releases. See [the product brief](docs/PRODUCT_BRIEF.md) for the selected idea and demo criteria.
 
 The prototype uses one OpenAI Responses API SDK call per submitted message. The API key stays on the server.
 
