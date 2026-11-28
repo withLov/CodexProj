@@ -1,15 +1,20 @@
 const form = document.querySelector('#report-form');
 const input = document.querySelector('#report-input');
 const storeInput = document.querySelector('#store-input');
+const outcomeInput = document.querySelector('#outcome-input');
 const storePolicySummary = document.querySelector('#store-policy-summary');
-const storePolicyLink = document.querySelector('#store-policy-link');
+const storePolicySources = document.querySelector('#store-policy-sources');
 const submitButton = document.querySelector('#submit-button');
 const clarificationForm = document.querySelector('#clarification-form');
 const clarificationInput = document.querySelector('#clarification-input');
 const clarificationButton = document.querySelector('#clarification-button');
 const charCount = document.querySelector('#char-count');
 const result = document.querySelector('#result');
-const resultContent = document.querySelector('#result-content');
+const questionContent = document.querySelector('#question-content');
+const actionPlanSection = document.querySelector('#action-plan-section');
+const actionPlanContent = document.querySelector('#action-plan-content');
+const letterSection = document.querySelector('#letter-section');
+const letterContent = document.querySelector('#letter-content');
 const resultLabel = document.querySelector('#result-label');
 const copyButton = document.querySelector('#copy-button');
 const releaseDialog = document.querySelector('#release-dialog');
@@ -17,6 +22,7 @@ const releaseNotesButton = document.querySelector('#release-notes-button');
 const releaseCloseButton = document.querySelector('#release-close-button');
 let originalReport = '';
 let selectedStore = '';
+let selectedOutcome = '';
 
 releaseNotesButton.addEventListener('click', () => releaseDialog.showModal());
 releaseCloseButton.addEventListener('click', () => releaseDialog.close());
@@ -42,11 +48,15 @@ async function loadStorePolicies() {
     storeInput.addEventListener('change', () => {
       const store = stores.find((item) => item.id === storeInput.value);
       storePolicySummary.textContent = store?.summary || 'Choose a store to see the policy context used for your draft.';
-      storePolicyLink.hidden = !store?.sourceUrl;
-      storePolicyLink.href = store?.sourceUrl || '#';
-      storePolicyLink.textContent = store?.sourceUrl
-        ? `${store.sourceLabel} · verified ${store.verifiedOn}`
-        : '';
+      storePolicySources.replaceChildren();
+      for (const source of store?.sources || []) {
+        const link = document.createElement('a');
+        link.href = source.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = `${source.label} · verified ${store.verifiedOn}`;
+        storePolicySources.append(link);
+      }
     });
   } catch (error) {
     storePolicySummary.textContent = error.message;
@@ -59,17 +69,18 @@ document.querySelectorAll('[data-example]').forEach((button) => {
   button.addEventListener('click', () => {
     input.value = button.dataset.example;
     storeInput.value = button.dataset.store || '';
+    outcomeInput.value = button.dataset.outcome || '';
     storeInput.dispatchEvent(new Event('change'));
     input.dispatchEvent(new Event('input'));
     input.focus();
   });
 });
 
-async function requestTriage(report, store, clarification = '') {
+async function requestTriage(report, store, preferredOutcome, clarification = '') {
   const response = await fetch('/api/triage', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ report, store, clarification })
+    body: JSON.stringify({ report, store, preferredOutcome, clarification })
   });
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || 'The request failed. Please try again.');
@@ -82,7 +93,9 @@ function showLoading(button, label) {
   result.hidden = false;
   result.classList.add('loading');
   resultLabel.textContent = 'DRAFTING REQUEST';
-  resultContent.textContent = 'Checking which details support needs…';
+  questionContent.hidden = true;
+  actionPlanSection.hidden = true;
+  letterSection.hidden = true;
   copyButton.hidden = true;
 }
 
@@ -93,16 +106,22 @@ function clearLoading(button, label) {
 }
 
 function showTriageResult(data) {
-  resultLabel.textContent = data.status === 'needs_clarification' ? 'ONE DETAIL NEEDED' : 'YOUR SUPPORT REQUEST';
-  resultContent.textContent = data.content;
+  const needsClarification = data.status === 'needs_clarification';
+  resultLabel.textContent = needsClarification ? 'ONE DETAIL NEEDED' : 'YOUR ACTION PLAN AND LETTER';
+  questionContent.textContent = data.question;
+  questionContent.hidden = !needsClarification;
+  actionPlanContent.textContent = data.actionPlan;
+  actionPlanSection.hidden = needsClarification;
+  letterContent.textContent = data.letter;
+  letterSection.hidden = needsClarification;
   copyButton.hidden = data.status !== 'ready';
-  copyButton.textContent = 'Copy request';
-  clarificationForm.hidden = data.status !== 'needs_clarification';
-  if (data.status === 'needs_clarification') clarificationInput.focus();
+  copyButton.textContent = 'Copy letter';
+  clarificationForm.hidden = !needsClarification;
+  if (needsClarification) clarificationInput.focus();
 }
 
 copyButton.addEventListener('click', async () => {
-  await navigator.clipboard.writeText(resultContent.textContent);
+  await navigator.clipboard.writeText(letterContent.textContent);
   copyButton.textContent = 'Copied';
 });
 
@@ -116,14 +135,18 @@ form.addEventListener('submit', async (event) => {
 
   try {
     selectedStore = storeInput.value;
-    const data = await requestTriage(originalReport, selectedStore);
+    selectedOutcome = outcomeInput.value;
+    const data = await requestTriage(originalReport, selectedStore, selectedOutcome);
     showTriageResult(data);
   } catch (error) {
     resultLabel.textContent = 'COULD NOT CREATE THE REQUEST';
-    resultContent.textContent = error.message;
+    questionContent.textContent = error.message;
+    questionContent.hidden = false;
+    actionPlanSection.hidden = true;
+    letterSection.hidden = true;
     copyButton.hidden = true;
   } finally {
-    clearLoading(submitButton, 'Draft support request');
+    clearLoading(submitButton, 'Get action plan and letter');
   }
 });
 
@@ -134,11 +157,14 @@ clarificationForm.addEventListener('submit', async (event) => {
 
   showLoading(clarificationButton, 'Finishing request…');
   try {
-    const data = await requestTriage(originalReport, selectedStore, clarification);
+    const data = await requestTriage(originalReport, selectedStore, selectedOutcome, clarification);
     showTriageResult(data);
   } catch (error) {
     resultLabel.textContent = 'COULD NOT CREATE THE REQUEST';
-    resultContent.textContent = error.message;
+    questionContent.textContent = error.message;
+    questionContent.hidden = false;
+    actionPlanSection.hidden = true;
+    letterSection.hidden = true;
     copyButton.hidden = true;
   } finally {
     clearLoading(clarificationButton, 'Finish request');

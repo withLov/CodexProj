@@ -21,7 +21,7 @@
       <section class="hero" aria-labelledby="page-title">
         <p class="eyebrow"><span class="eyebrow-dot"></span> FROM PROBLEM TO SUPPORT REQUEST</p>
         <h1 id="page-title">Need help?<br><span>Explain it clearly.</span></h1>
-        <p class="intro">Choose where you bought the device and describe the problem. Get a support request shaped by that store's published service guidance.</p>
+        <p class="intro">Choose who sold the device, your preferred outcome, and describe the problem. Get a store-specific action plan and a formal German letter.</p>
       </section>
 
       <section class="workspace" aria-label="Support request assistant">
@@ -33,33 +33,48 @@
           <div class="store-policy-note">
             <p>For marketplace items sold by another business, choose Other / marketplace seller.</p>
             <p id="store-policy-summary">Choose a store to see the policy context used for your draft.</p>
-            <a id="store-policy-link" href="#" target="_blank" rel="noopener noreferrer" hidden></a>
+            <div id="store-policy-sources" class="store-policy-sources"></div>
           </div>
+          <label for="outcome-input">PREFERRED OUTCOME</label>
+          <select id="outcome-input" name="preferredOutcome" required>
+            <option value="" selected disabled>Choose your preference</option>
+            <option value="replacement">A new replacement item</option>
+            <option value="refund">A refund</option>
+          </select>
+          <p class="field-hint">Your preference will be included in the request; the store confirms which options apply after assessment.</p>
           <label for="report-input">DESCRIBE THE PROBLEM</label>
           <textarea id="report-input" name="report" rows="4" maxlength="4000" placeholder="What stopped working? When did it happen, and what have you tried?" required></textarea>
           <div class="composer-footer">
             <span id="char-count">0 / 4000</span>
-            <button id="submit-button" type="submit"><span>Draft support request</span><span aria-hidden="true">↗</span></button>
+            <button id="submit-button" type="submit"><span>Get action plan and letter</span><span aria-hidden="true">↗</span></button>
           </div>
         </form>
 
         <div class="examples" aria-label="Example problem descriptions">
           <span class="examples-label">TRY AN EXAMPLE</span>
-          <button class="example" type="button" data-store="mediamarkt-at" data-example="My new coffee machine leaks water from the bottom during every brew. I bought it from MediaMarkt Austria last week, kept the invoice, and have not tried to repair it. Please tell me how to arrange an inspection.">Clear problem <span aria-hidden="true">↗</span></button>
-          <button class="example" type="button" data-store="alza-at" data-example="It doesn't work. Help.">Unclear problem <span aria-hidden="true">↗</span></button>
+          <button class="example" type="button" data-store="mediamarkt-at" data-outcome="replacement" data-example="My new coffee machine leaks water from the bottom during every brew. I bought it from MediaMarkt Austria last week, kept the invoice, and have not tried to repair it. Please tell me how to arrange an inspection.">Clear problem <span aria-hidden="true">↗</span></button>
+          <button class="example" type="button" data-store="alza-at" data-outcome="refund" data-example="It doesn't work. Help.">Unclear problem <span aria-hidden="true">↗</span></button>
         </div>
 
         <section id="result" class="result" aria-live="polite" aria-label="SupportDraft response" hidden>
-          <div class="result-heading"><span class="result-sparkle" aria-hidden="true">✳</span><span id="result-label">YOUR SUPPORT REQUEST</span></div>
-          <div id="result-content" class="result-content"></div>
-          <button id="copy-button" class="copy-button" type="button" hidden>Copy request</button>
+          <div class="result-heading"><span class="result-sparkle" aria-hidden="true">✳</span><span id="result-label">YOUR ACTION PLAN AND LETTER</span></div>
+          <div id="question-content" class="result-content" hidden></div>
+          <section id="action-plan-section" class="result-section" hidden>
+            <h3>Recommended action plan</h3>
+            <div id="action-plan-content" class="result-content"></div>
+          </section>
+          <section id="letter-section" class="result-section" hidden>
+            <h3>Ready-to-send letter</h3>
+            <div id="letter-content" class="result-content"></div>
+          </section>
+          <button id="copy-button" class="copy-button" type="button" hidden>Copy letter</button>
         </section>
 
         <form id="clarification-form" class="clarification-panel" hidden>
           <label for="clarification-input">ANSWER THE QUESTION</label>
           <textarea id="clarification-input" rows="2" maxlength="1000" placeholder="Add the detail support needs…"></textarea>
           <div class="composer-footer">
-            <span>SupportDraft will use this answer to finish the request.</span>
+            <span>SupportDraft will use this answer to finish the plan and letter.</span>
             <button id="clarification-button" type="submit"><span>Finish request</span><span aria-hidden="true">↗</span></button>
           </div>
         </form>
@@ -84,12 +99,19 @@
       </div>
       <ol class="release-list">
         <li class="release-entry">
-          <div class="release-meta"><span class="release-version">v0.4.0</span><span class="release-date">Latest</span></div>
-          <h3>Austrian retailer guidance</h3>
+          <div class="release-meta"><span class="release-version">v0.5.0</span><span class="release-date">Latest</span></div>
+          <h3>Action plans and preferred outcomes</h3>
           <ul>
-            <li>Select MediaMarkt Austria, Alza.at, electronic4you.at, or another seller to tailor the draft to published service guidance.</li>
-            <li>Show the official policy source and avoid assuming warranty eligibility.</li>
-            <li>Keep the one-question clarification flow and copyable request.</li>
+            <li>Choose a preferred outcome: a new replacement item or a refund.</li>
+            <li>Get a store-specific action plan and a formal German letter addressed to that store.</li>
+            <li>Keep remedies framed as requests subject to the store's assessment.</li>
+          </ul>
+        </li>
+        <li class="release-entry">
+          <div class="release-meta"><span class="release-version">v0.4.0</span><span class="release-date">Austrian retailers</span></div>
+          <h3>MediaMarkt Austria, Alza.at, electronic4you.at</h3>
+          <ul>
+            <li>Use Austrian retailer guidance and show official policy sources.</li>
           </ul>
         </li>
         <li class="release-entry">
