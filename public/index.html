@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="ru">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f5f4ef">
-    <title>SupportDraft - action plan and support letter</title>
+    <title>SupportDraft — plan and support letter</title>
     <link rel="stylesheet" href="/styles.css">
     <script src="/app.js" defer></script>
   </head>
@@ -16,88 +16,163 @@
           <span>supportdraft</span>
         </a>
         <div class="topbar-actions">
-          <span id="top-note" class="top-note" data-i18n="topNote">Clear requests. Better support.</span>
-          <div id="language-switch" class="language-switch" role="group" aria-label="Language" data-i18n-aria-label="languageLabel">
-            <button class="language-button" type="button" data-language="ru" aria-pressed="false">RU</button>
-            <button class="language-button is-active" type="button" data-language="en" aria-pressed="true">EN</button>
+          <span id="top-note" class="top-note" data-i18n="topNote">Понятное обращение — быстрее помощь.</span>
+          <div id="language-switch" class="language-switch" role="group" aria-label="Язык интерфейса" data-i18n-aria-label="languageLabel">
+            <button class="language-button is-active" type="button" data-language="ru" aria-pressed="true">RU</button>
+            <button class="language-button" type="button" data-language="en" aria-pressed="false">EN</button>
             <button class="language-button" type="button" data-language="de" aria-pressed="false">DE</button>
           </div>
         </div>
       </header>
 
       <section class="hero" aria-labelledby="page-title">
-        <p class="eyebrow"><span class="eyebrow-dot"></span> <span data-i18n="eyebrow">FROM PROBLEM TO SUPPORT REQUEST</span></p>
-        <h1 id="page-title"><span class="title-first-line" data-i18n="titleLineOne">Need help?</span><br><span data-i18n="titleLineTwo">Explain it clearly.</span></h1>
-        <p class="intro" data-i18n="intro">Choose the store, preferred outcome, and describe the problem. Get a store-specific action plan and a formal German letter.</p>
+        <p class="eyebrow"><span class="eyebrow-dot"></span> <span data-i18n="eyebrow">ОТ ОПИСАНИЯ ПРОБЛЕМЫ К ОБРАЩЕНИЮ В ПОДДЕРЖКУ</span></p>
+        <h1 id="page-title"><span class="title-first-line" data-i18n="titleLineOne">Нужна помощь?</span><br><span data-i18n="titleLineTwo">Объясните, что случилось.</span></h1>
+        <p class="intro" data-i18n="intro">Выберите ситуацию, магазин и желаемый результат. Получите план действий с учётом правил магазина и письмо на выбранном языке.</p>
       </section>
 
-      <section class="workspace" aria-label="Support request assistant" data-i18n-aria-label="workspaceLabel">
-        <form id="report-form" class="composer">
-          <label for="store-input" data-i18n="storeLabel">WHO SOLD THE DEVICE?</label>
+      <section class="workspace" aria-label="Помощник по обращениям в поддержку" data-i18n-aria-label="workspaceLabel">
+        <form id="report-form" class="composer" novalidate>
+          <fieldset class="field-group situation-group">
+            <legend data-i18n="situationHeading">ЧТО ПРОИЗОШЛО?</legend>
+            <div class="situation-grid" role="group" aria-label="Выберите ситуацию" data-i18n-aria-label="situationHeading">
+              <button class="situation-card" type="button" data-situation="not_arrived" aria-pressed="false"><span class="card-icon" aria-hidden="true">↗</span><span data-i18n="situationNotArrived">Заказ не пришёл</span></button>
+              <button class="situation-card" type="button" data-situation="damaged" aria-pressed="false"><span class="card-icon" aria-hidden="true">◇</span><span data-i18n="situationDamaged">Товар пришёл повреждённым</span></button>
+              <button class="situation-card" type="button" data-situation="defect" aria-pressed="false"><span class="card-icon" aria-hidden="true">⌁</span><span data-i18n="situationDefect">Техника сломалась</span></button>
+              <button class="situation-card" type="button" data-situation="return" aria-pressed="false"><span class="card-icon" aria-hidden="true">↩</span><span data-i18n="situationReturn">Хочу вернуть покупку</span></button>
+              <button class="situation-card" type="button" data-situation="refund" aria-pressed="false"><span class="card-icon" aria-hidden="true">€</span><span data-i18n="situationRefund">Не получил возврат денег</span></button>
+              <button class="situation-card" type="button" data-situation="other" aria-pressed="false"><span class="card-icon" aria-hidden="true">＋</span><span data-i18n="situationOther">Другая ситуация</span></button>
+            </div>
+            <p id="situation-error" class="field-error" hidden data-i18n="situationError">Выберите ситуацию, чтобы продолжить.</p>
+          </fieldset>
+
+          <label for="store-input" data-i18n="storeLabel">МАГАЗИН ИЛИ ПРОДАВЕЦ</label>
           <select id="store-input" name="store" required>
-            <option value="" selected disabled data-i18n="chooseStore">Choose a store</option>
+            <option value="" selected disabled data-i18n="chooseStore">Выберите магазин</option>
           </select>
           <div class="store-policy-note">
-            <p data-i18n="marketplaceNote">For marketplace items sold by another business, choose Other / marketplace seller.</p>
-            <p id="store-policy-summary" data-i18n="emptyStoreSummary">Choose a store to see the policy context used for your draft.</p>
+            <p data-i18n="marketplaceNote">Если товар продавал другой участник маркетплейса, выберите продавца маркетплейса.</p>
+            <p id="store-policy-summary" data-i18n="emptyStoreSummary">Выберите магазин, чтобы увидеть правила, учитываемые в рекомендациях.</p>
             <div id="store-policy-sources" class="store-policy-sources"></div>
           </div>
 
-          <label for="outcome-input" data-i18n="outcomeLabel">PREFERRED OUTCOME</label>
+          <label for="outcome-input" data-i18n="outcomeLabel">ПРЕДПОЧТИТЕЛЬНЫЙ РЕЗУЛЬТАТ</label>
           <select id="outcome-input" name="preferredOutcome" required>
-            <option value="" selected disabled data-i18n="chooseOutcome">Choose your preference</option>
-            <option value="replacement" data-i18n="replacementOption">A new replacement item</option>
-            <option value="refund" data-i18n="refundOption">A refund</option>
+            <option value="" selected disabled data-i18n="chooseOutcome">Выберите предпочтительный вариант</option>
+            <option value="replacement" data-i18n="replacementOption">Замена на новый товар</option>
+            <option value="refund" data-i18n="refundOption">Возврат денег</option>
           </select>
-          <p class="field-hint" data-i18n="outcomeHint">Your preference will be included in the request; the store confirms which options apply after assessment.</p>
+          <p class="field-hint" data-i18n="outcomeHint">Укажем ваше предпочтение в письме. Доступные варианты зависят от обстоятельств и правил продавца.</p>
 
-          <label for="report-input" data-i18n="problemLabel">DESCRIBE THE PROBLEM</label>
-          <textarea id="report-input" name="report" rows="4" maxlength="4000" placeholder="What stopped working? When did it happen, and what have you tried?" data-i18n-placeholder="problemPlaceholder" required></textarea>
-          <div class="composer-footer">
+          <div class="settings-grid">
+            <fieldset class="field-group">
+              <legend data-i18n="recipientLabel">КОМУ ОТПРАВИТЬ</legend>
+              <div class="segmented" data-setting="recipient" role="group" aria-label="Получатель письма" data-i18n-aria-label="recipientLabel">
+                <button type="button" data-value="seller" aria-pressed="true" data-i18n="recipientSeller">Магазину</button>
+                <button type="button" data-value="manufacturer" aria-pressed="false" data-i18n="recipientManufacturer">Производителю</button>
+                <button type="button" data-value="marketplace" aria-pressed="false" data-i18n="recipientMarketplace">Маркетплейсу</button>
+              </div>
+            </fieldset>
+            <fieldset class="field-group">
+              <legend data-i18n="letterLanguageLabel">ЯЗЫК ПИСЬМА</legend>
+              <div class="segmented" data-setting="letterLanguage" role="group" aria-label="Язык письма" data-i18n-aria-label="letterLanguageLabel">
+                <button type="button" data-value="de" aria-pressed="true">DE</button>
+                <button type="button" data-value="en" aria-pressed="false">EN</button>
+                <button type="button" data-value="ru" aria-pressed="false">RU</button>
+              </div>
+            </fieldset>
+            <fieldset class="field-group tone-group">
+              <legend data-i18n="toneLabel">ТОН ПИСЬМА</legend>
+              <div class="segmented" data-setting="tone" role="group" aria-label="Тон письма" data-i18n-aria-label="toneLabel">
+                <button type="button" data-value="polite" aria-pressed="true" data-i18n="tonePolite">Вежливый</button>
+                <button type="button" data-value="firm" aria-pressed="false" data-i18n="toneFirm">Настойчивый</button>
+                <button type="button" data-value="formal" aria-pressed="false" data-i18n="toneFormal">Официальный</button>
+              </div>
+            </fieldset>
+          </div>
+          <p id="manufacturer-hint" class="legal-hint" hidden data-i18n="manufacturerHint">Законная гарантия обычно относится к продавцу; гарантия производителя является отдельным добровольным обязательством.</p>
+
+          <label for="report-input" data-i18n="problemLabel">ОПИШИТЕ ПОКУПКУ И ПРОБЛЕМУ</label>
+          <textarea id="report-input" name="report" rows="4" maxlength="4000" placeholder="Что вы купили, когда и что произошло? Укажите, что вы хотите получить." data-i18n-placeholder="problemPlaceholder" required></textarea>
+          <div class="composer-tools">
+            <div class="voice-controls">
+              <button id="mic-button" class="mic-button" type="button" aria-label="Начать диктовку" data-i18n-aria-label="startDictation" aria-pressed="false"><span aria-hidden="true">●</span></button>
+              <label class="sr-only" for="speech-language" data-i18n="speechLanguageLabel">Язык диктовки</label>
+              <select id="speech-language" aria-label="Язык диктовки" data-i18n-aria-label="speechLanguageLabel">
+                <option value="ru-RU">Русский</option>
+                <option value="de-AT" selected>Deutsch (AT)</option>
+                <option value="en-US">English (US)</option>
+              </select>
+              <span id="voice-status" class="voice-status" aria-live="polite" data-state="ready" data-i18n="dictationReady">Нажмите, чтобы надиктовать</span>
+            </div>
             <span id="char-count">0 / 4000</span>
-            <button id="submit-button" type="submit"><span data-button-label="submit">Get action plan and letter</span><span aria-hidden="true">↗</span></button>
+          </div>
+          <p id="speech-unsupported" class="inline-note" hidden data-i18n="speechUnsupported">В этом браузере диктовка не поддерживается. Можно ввести описание вручную.</p>
+
+          <div class="photo-row">
+            <div><strong data-i18n="photoTitle">Добавить фото</strong><span data-i18n="photoHelp">Чек, подтверждение заказа или повреждение · JPEG, PNG, WebP · до 4 МБ</span></div>
+            <label class="upload-button" for="photo-input" data-i18n="addPhoto">＋ Добавить фото</label>
+            <input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+          </div>
+          <div id="photo-preview" class="photo-preview" hidden>
+            <img id="photo-thumbnail" alt="Предпросмотр фото">
+            <span id="photo-name"></span>
+            <button id="remove-photo" type="button" aria-label="Удалить фото" data-i18n-aria-label="removePhoto">×</button>
+          </div>
+          <p id="photo-error" class="field-error" hidden></p>
+
+          <div class="composer-footer">
+            <span data-i18n="clarificationHelp">SupportDraft использует ваши сведения, чтобы подготовить план и письмо.</span>
+            <button id="submit-button" type="submit"><span data-button-label="submit">Составить план и письмо</span><span aria-hidden="true">↗</span></button>
           </div>
         </form>
 
-        <div class="examples" aria-label="Example problem descriptions" data-i18n-aria-label="examplesAriaLabel">
-          <span class="examples-label" data-i18n="examplesLabel">TRY AN EXAMPLE</span>
-          <button class="example" type="button" data-store="mediamarkt-at" data-outcome="replacement" data-example-en="My new coffee machine leaks water from the bottom during every brew. I bought it from MediaMarkt Austria last week, kept the invoice, and have not tried to repair it. Please tell me how to arrange an inspection." data-example-ru="Моя новая кофемашина протекает снизу при каждом приготовлении кофе. Я купил её в MediaMarkt Austria на прошлой неделе, сохранил чек и не пытался ремонтировать её самостоятельно. Подскажите, как организовать проверку." data-example-de="Meine neue Kaffeemaschine verliert bei jeder Zubereitung Wasser an der Unterseite. Ich habe sie letzte Woche bei MediaMarkt Österreich gekauft, die Rechnung aufbewahrt und keine Reparatur versucht. Bitte teilen Sie mir mit, wie ich eine Überprüfung veranlassen kann."><span data-i18n="clearExample">Clear problem</span><span aria-hidden="true">↗</span></button>
-          <button class="example" type="button" data-store="alza-at" data-outcome="refund" data-example-en="It doesn't work. Help." data-example-ru="Не работает. Помогите." data-example-de="Es funktioniert nicht. Bitte helfen Sie mir."><span data-i18n="unclearExample">Unclear problem</span><span aria-hidden="true">↗</span></button>
+        <div class="examples" aria-label="Примеры описания проблемы" data-i18n-aria-label="examplesAriaLabel">
+          <span class="examples-label" data-i18n="examplesLabel">ПОПРОБУЙТЕ ПРИМЕР</span>
+          <button class="example" type="button" data-situation="defect" data-store="mediamarkt-at" data-outcome="replacement" data-example-en="My new coffee machine leaks water from the bottom during every brew. I bought it from MediaMarkt Austria last week, kept the invoice, and have not tried to repair it. Please tell me how to arrange an inspection." data-example-ru="Моя новая кофемашина протекает снизу при каждом приготовлении кофе. Я купил её в MediaMarkt Austria на прошлой неделе, сохранил чек и не пытался ремонтировать её самостоятельно. Подскажите, как организовать проверку." data-example-de="Meine neue Kaffeemaschine verliert bei jeder Zubereitung Wasser an der Unterseite. Ich habe sie letzte Woche bei MediaMarkt Österreich gekauft, die Rechnung aufbewahrt und keine Reparatur versucht. Bitte teilen Sie mir mit, wie ich eine Überprüfung veranlassen kann."><span data-i18n="clearExample">Понятное описание</span><span aria-hidden="true">↗</span></button>
+          <button class="example" type="button" data-situation="refund" data-store="alza-at" data-outcome="refund" data-example-en="It doesn't work. Help." data-example-ru="Не работает. Помогите." data-example-de="Es funktioniert nicht. Bitte helfen Sie mir."><span data-i18n="unclearExample">Мало подробностей</span><span aria-hidden="true">↗</span></button>
         </div>
 
-        <section id="result" class="result" aria-live="polite" aria-label="SupportDraft response" data-i18n-aria-label="responseLabel" hidden>
-          <div class="result-heading"><span class="result-sparkle" aria-hidden="true">✳</span><span id="result-label">YOUR ACTION PLAN AND LETTER</span></div>
+        <section id="result" class="result" aria-live="polite" aria-label="Ответ SupportDraft" data-i18n-aria-label="responseLabel" hidden>
+          <div class="result-heading"><span class="result-sparkle" aria-hidden="true">✳</span><span id="result-label">ПЛАН ДЕЙСТВИЙ И ПИСЬМО</span></div>
           <div id="question-content" class="result-content" hidden></div>
           <section id="action-plan-section" class="result-section" hidden>
-            <h3 data-i18n="actionPlanTitle">Recommended action plan</h3>
+            <h3 data-i18n="actionPlanTitle">Рекомендуемый план действий</h3>
             <div id="action-plan-content" class="result-content"></div>
           </section>
           <section id="letter-section" class="result-section" hidden>
-            <h3 data-i18n="letterTitle">Ready-to-send letter (German)</h3>
+            <h3 data-i18n="letterTitle">Готовое письмо</h3>
             <div id="letter-content" class="result-content"></div>
-            <button id="copy-button" class="copy-button" type="button" hidden>Copy letter</button>
-            <section id="letter-translation-section" class="result-section" hidden>
-              <h3 data-i18n="letterTranslationTitle">Russian translation</h3>
-              <div id="letter-translation-content" class="result-content"></div>
-            </section>
           </section>
+          <section id="rights-card" class="rights-card" hidden>
+            <h3 data-i18n="rightsTitle">Общая информация о правах</h3>
+            <ul id="rights-list"></ul>
+            <a id="rights-source" href="https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm" target="_blank" rel="noopener noreferrer" data-i18n="rightsSourceGuarantees">Обзор гарантий ЕС</a>
+          </section>
+          <div id="letter-tools" class="letter-actions" hidden>
+            <button id="copy-button" class="action-primary" type="button" data-i18n="copyLetter">Скопировать письмо</button>
+            <button id="mail-button" type="button" data-i18n="openMail">Открыть в почте</button>
+            <button id="softer-button" type="button" data-i18n="softer">Сделать мягче</button>
+            <button id="firmer-button" type="button" data-i18n="firmer">Сделать настойчивее</button>
+            <button id="follow-up-button" type="button" data-i18n="followUp">Нет ответа? Написать напоминание</button>
+          </div>
         </section>
 
         <form id="clarification-form" class="clarification-panel" hidden>
-          <label for="clarification-input" data-i18n="clarificationLabel">ANSWER THE QUESTION</label>
-          <textarea id="clarification-input" rows="2" maxlength="1000" placeholder="Add the detail support needs…" data-i18n-placeholder="clarificationPlaceholder"></textarea>
-          <input id="purchase-date-input" type="date" aria-label="Purchase date" hidden>
+          <label for="clarification-input" data-i18n="clarificationLabel">ОТВЕТЬТЕ НА ВОПРОС</label>
+          <div id="answer-options" class="answer-options"></div>
+          <textarea id="clarification-input" rows="2" maxlength="1000" placeholder="Добавьте важную подробность…" data-i18n-placeholder="clarificationPlaceholder"></textarea>
           <div class="composer-footer">
-            <span data-i18n="clarificationHelp">SupportDraft will use this answer to finish the plan and letter.</span>
-            <button id="clarification-button" type="submit"><span data-button-label="clarification">Finish request</span><span aria-hidden="true">↗</span></button>
+            <span data-i18n="clarificationHelp">SupportDraft учтёт ответ и подготовит план и письмо.</span>
+            <button id="clarification-button" type="submit"><span data-button-label="clarification">Завершить обращение</span><span aria-hidden="true">↗</span></button>
           </div>
         </form>
       </section>
 
       <footer class="footer">
-        <span data-i18n="footerTagline">Your facts, clearly explained to support.</span>
+        <span data-i18n="footerTagline">SupportDraft помогает ясно сформулировать обращение. Это не юридическая консультация.</span>
         <div class="footer-actions">
-          <button id="release-notes-button" class="release-notes-button" type="button" aria-haspopup="dialog" data-i18n="versionHistory">Version history</button>
+          <button id="release-notes-button" class="release-notes-button" type="button" aria-haspopup="dialog" data-i18n="versionHistory">История версий</button>
           <span class="model-tag">OPENAI RESPONSES API</span>
         </div>
       </footer>
@@ -107,9 +182,9 @@
       <div class="release-dialog-header">
         <div>
           <p class="eyebrow">SUPPORTDRAFT</p>
-          <h2 id="release-title" data-i18n="versionHistory">Version history</h2>
+          <h2 id="release-title" data-i18n="versionHistory">История версий</h2>
         </div>
-        <button id="release-close-button" class="release-close-button" type="button" aria-label="Close version history" data-i18n-aria-label="closeVersionHistory">×</button>
+        <button id="release-close-button" class="release-close-button" type="button" aria-label="Закрыть историю версий" data-i18n-aria-label="closeVersionHistory">×</button>
       </div>
       <ol id="release-list" class="release-list"></ol>
     </dialog>

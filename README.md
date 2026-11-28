@@ -1,29 +1,53 @@
 # SupportDraft
 
-SupportDraft turns rough descriptions of device problems into store-aware action plans and German support letters. Choose MediaMarkt Austria, Alza.at, electronic4you.at, or another seller; select a preferred outcome (replacement or refund); and get a store-specific route with links to published guidance. The app frames the outcome as a request for the store to assess, not as a guarantee. When key details are missing, it asks one focused question before drafting. The **Version history** button summarizes prototype releases. See [the product brief](docs/PRODUCT_BRIEF.md) for the selected idea and demo criteria.
+SupportDraft turns a consumer's rough electronics problem into a source-aware action plan and a professional support letter. It asks focused questions when details are missing, retrieves retailer and jurisdiction-specific references, and validates generated content before returning it. The interface supports Russian, English, and German; users can choose a replacement or refund preference, recipient, assistance language, and tone, dictate the issue, and attach an optional evidence photo. Letters addressed to Austrian retailers are always drafted in German, with a translation in the selected assistance language when needed. A version-history button summarizes releases. See [the product brief](docs/PRODUCT_BRIEF.md) for the demo criteria.
 
-The prototype uses one OpenAI Responses API SDK call per submitted message. The API key stays on the server.
+Users can state whether they prefer a replacement or refund. That preference is presented as a request for the retailer to assess, not a guaranteed result. Statutory consumer law stays separate from retailer service guidance, manufacturer warranties, user facts, and AI-generated recommendations.
+
+## Current scope
+
+- Countries: Austria and Germany.
+- Retailer references: MediaMarkt Austria, MediaMarkt Germany, Alza.at, and electronic4you.at.
+- Unsupported sellers receive neutral guidance and no retailer-specific policy claims.
+- Assistance and translation languages: German, English, and Russian. Outgoing letters to Austrian retailers are German.
+- The browser app uses the one-request action-plan route, with clarification and follow-up drafting.
+- A multi-step case API supports fact extraction, policy analysis, and validated letter generation.
+- Cases are stored in memory and cleared when the server restarts.
 
 ## Run locally
 
 1. Install Node.js 20 or newer.
-2. When running the API prototype, create a local `.env` from `.env.example` and add an API key from the organization with the event promotion.
-3. Install dependencies and configure the shared Git hooks:
+2. Install dependencies:
 
    ```powershell
-   npm.cmd install
-   npm.cmd run setup:hooks
+   npm.cmd ci
    ```
 
-4. If you want to run the current prototype, create `.env` only if it does not already exist, add your API key, then use `npm.cmd run dev` and open <http://localhost:3000>.
+3. Copy `.env.example` to `.env` and add a private API key locally. Keep `.env` out of Git.
+4. Start the app:
 
-The prototype uses `gpt-6.2-sol`. `.env` is ignored by Git.
+   ```powershell
+   npm.cmd run dev
+   ```
 
-## Team workflow
+5. Open <http://localhost:3000>.
 
-- Work on a feature branch. Do not commit or push directly to `main`.
-- Run `npm.cmd run check` before committing. A pre-commit hook runs the same check automatically after hooks are installed.
-- Open a pull request into `main`. The GitHub Actions check must pass before merge.
-- Commit subjects must be English/ASCII and no longer than 20 characters.
+The default model is `gpt-6.2-sol`; set `OPENAI_MODEL` to use another model enabled for your API project. The API key is read only by the server.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md), and the [idea workshop](docs/IDEA_WORKSHOP.md) for the team rules and product discovery process.
+## API and knowledge sources
+
+See [API documentation](docs/API.md) for the case workflow, example requests, response shapes, and errors. Retailer and legal references are stored in `src/store-policies.js` and `src/legal-references.js`. Additional source-backed JSON records can be added under `data/policies/`.
+
+Existing retailer summaries from the repository are retained and extended with official source links. The legal summaries use official Austrian and German government sources. The app does not browse the web at request time, decide legal eligibility, or guarantee a remedy.
+
+## Development
+
+- Run `npm.cmd run check` to check syntax and execute the deterministic tests without calling the live API.
+- Use a short-lived feature branch and follow the repository review process.
+- See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) for project conventions.
+
+## Demo flows
+
+- Clear: select MediaMarkt Austria, choose a preferred outcome, and describe a coffee machine that leaks during every brew.
+- Unclear: select Alza.at and enter "It doesn't work. Help." The agent asks which device is affected and what happened.
+- Cross-border: select MediaMarkt Germany and request a German-language draft; the analysis uses German references and does not include Austrian law.
