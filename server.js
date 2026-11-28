@@ -6,7 +6,7 @@ import { getPublicStorePolicies, getStorePolicy } from './src/store-policies.js'
 
 const app = express();
 const port = Number(process.env.PORT) || 3000;
-const model = process.env.OPENAI_MODEL || 'gpt-6.2-sol';
+const model = 'gpt-6.2-sol';
 
 app.use(express.json({ limit: '20kb' }));
 app.use(express.static('public'));

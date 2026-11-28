@@ -17,7 +17,7 @@ The prototype uses one OpenAI Responses API SDK call per submitted message. The 
 
 4. If you want to run the current prototype, create `.env` only if it does not already exist, add your API key, then use `npm.cmd run dev` and open <http://localhost:3000>.
 
-The prototype defaults to `gpt-6.2-sol`. Set `OPENAI_MODEL=gpt-6.2-astra` in `.env` to use Astra through the API. `.env` is ignored by Git.
+The prototype uses `gpt-6.2-sol`. `.env` is ignored by Git.
 
 ## Team workflow
 
