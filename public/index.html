@@ -75,13 +75,18 @@
           <section id="letter-section" class="result-section" hidden>
             <h3 data-i18n="letterTitle">Ready-to-send letter (German)</h3>
             <div id="letter-content" class="result-content"></div>
+            <button id="copy-button" class="copy-button" type="button" hidden>Copy letter</button>
+            <section id="letter-translation-section" class="result-section" hidden>
+              <h3 data-i18n="letterTranslationTitle">Russian translation</h3>
+              <div id="letter-translation-content" class="result-content"></div>
+            </section>
           </section>
-          <button id="copy-button" class="copy-button" type="button" hidden>Copy letter</button>
         </section>
 
         <form id="clarification-form" class="clarification-panel" hidden>
           <label for="clarification-input" data-i18n="clarificationLabel">ANSWER THE QUESTION</label>
           <textarea id="clarification-input" rows="2" maxlength="1000" placeholder="Add the detail support needs…" data-i18n-placeholder="clarificationPlaceholder"></textarea>
+          <input id="purchase-date-input" type="date" aria-label="Purchase date" hidden>
           <div class="composer-footer">
             <span data-i18n="clarificationHelp">SupportDraft will use this answer to finish the plan and letter.</span>
             <button id="clarification-button" type="submit"><span data-button-label="clarification">Finish request</span><span aria-hidden="true">↗</span></button>

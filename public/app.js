@@ -7,6 +7,7 @@ const storePolicySources = document.querySelector('#store-policy-sources');
 const submitButton = document.querySelector('#submit-button');
 const clarificationForm = document.querySelector('#clarification-form');
 const clarificationInput = document.querySelector('#clarification-input');
+const purchaseDateInput = document.querySelector('#purchase-date-input');
 const clarificationButton = document.querySelector('#clarification-button');
 const charCount = document.querySelector('#char-count');
 const result = document.querySelector('#result');
@@ -15,6 +16,8 @@ const actionPlanSection = document.querySelector('#action-plan-section');
 const actionPlanContent = document.querySelector('#action-plan-content');
 const letterSection = document.querySelector('#letter-section');
 const letterContent = document.querySelector('#letter-content');
+const letterTranslationSection = document.querySelector('#letter-translation-section');
+const letterTranslationContent = document.querySelector('#letter-translation-content');
 const resultLabel = document.querySelector('#result-label');
 const copyButton = document.querySelector('#copy-button');
 const releaseDialog = document.querySelector('#release-dialog');
@@ -37,9 +40,9 @@ const translations = {
     examplesAriaLabel: 'Примеры описания проблемы', examplesLabel: 'ПОПРОБУЙТЕ ПРИМЕР', clearExample: 'Понятное описание', unclearExample: 'Мало подробностей',
     responseLabel: 'Ответ SupportDraft', resultReady: 'ПЛАН ДЕЙСТВИЙ И ПИСЬМО', resultClarification: 'НУЖНО УТОЧНИТЬ ОДНУ ДЕТАЛЬ',
     resultError: 'НЕ УДАЛОСЬ ПОДГОТОВИТЬ ОТВЕТ', resultLoading: 'ГОТОВЛЮ РЕКОМЕНДАЦИИ', loadingContent: 'Проверяю, каких сведений может не хватать…',
-    actionPlanTitle: 'Рекомендуемый план действий', letterTitle: 'Готовое письмо на немецком', submit: 'Составить план и письмо', submitLoading: 'Готовлю рекомендации…',
+    actionPlanTitle: 'Рекомендуемый план действий', letterTitle: 'Готовое письмо на немецком', letterTranslationTitle: 'Перевод письма на русский', submit: 'Составить план и письмо', submitLoading: 'Готовлю рекомендации…',
     clarificationLabel: 'ОТВЕТЬТЕ НА ВОПРОС', clarificationPlaceholder: 'Добавьте важную подробность…',
-    clarificationHelp: 'SupportDraft учтёт ответ и подготовит план и письмо.', clarification: 'Завершить обращение', clarificationLoading: 'Завершаю обращение…',
+    clarificationHelp: 'SupportDraft учтёт ответ и подготовит план и письмо.', clarification: 'Отправить', clarificationLoading: 'Отправляю…',
     copyLetter: 'Скопировать письмо', copied: 'Скопировано', footerTagline: 'Только ваши факты — изложенные понятно для поддержки.',
     versionHistory: 'История версий', closeVersionHistory: 'Закрыть историю версий', languageLabel: 'Язык',
     networkError: 'Не удалось связаться с сервером. Попробуйте ещё раз.', storesUnavailable: 'Информация о правилах магазинов временно недоступна.', verified: 'проверено',
@@ -71,9 +74,9 @@ const translations = {
     examplesAriaLabel: 'Example problem descriptions', examplesLabel: 'TRY AN EXAMPLE', clearExample: 'Clear problem', unclearExample: 'Unclear problem',
     responseLabel: 'SupportDraft response', resultReady: 'ACTION PLAN AND LETTER', resultClarification: 'ONE DETAIL NEEDED',
     resultError: 'COULD NOT PREPARE A RESPONSE', resultLoading: 'PREPARING RECOMMENDATIONS', loadingContent: 'Checking which details may be missing…',
-    actionPlanTitle: 'Recommended action plan', letterTitle: 'Ready-to-send letter in German', submit: 'Get action plan and letter', submitLoading: 'Preparing recommendations…',
+    actionPlanTitle: 'Recommended action plan', letterTitle: 'Ready-to-send letter in German', letterTranslationTitle: 'Russian translation', submit: 'Get action plan and letter', submitLoading: 'Preparing recommendations…',
     clarificationLabel: 'ANSWER THE QUESTION', clarificationPlaceholder: 'Add the detail support needs…',
-    clarificationHelp: 'SupportDraft will use this answer to finish the plan and letter.', clarification: 'Finish request', clarificationLoading: 'Finishing request…',
+    clarificationHelp: 'SupportDraft will use this answer to finish the plan and letter.', clarification: 'Send', clarificationLoading: 'Sending…',
     copyLetter: 'Copy letter', copied: 'Copied', footerTagline: 'Your facts, clearly explained to support.',
     versionHistory: 'Version history', closeVersionHistory: 'Close version history', languageLabel: 'Language',
     networkError: 'Could not reach the server. Please try again.', storesUnavailable: 'Store guidance is temporarily unavailable.', verified: 'verified',
@@ -105,9 +108,9 @@ const translations = {
     examplesAriaLabel: 'Beispiele für Problembeschreibungen', examplesLabel: 'BEISPIEL AUSPROBIEREN', clearExample: 'Klare Beschreibung', unclearExample: 'Unklare Beschreibung',
     responseLabel: 'SupportDraft Antwort', resultReady: 'HANDLUNGSPLAN UND SCHREIBEN', resultClarification: 'EINE ANGABE FEHLT NOCH',
     resultError: 'ANTWORT KONNTE NICHT ERSTELLT WERDEN', resultLoading: 'EMPFEHLUNGEN WERDEN ERSTELLT', loadingContent: 'Prüfe, welche Angaben noch fehlen könnten…',
-    actionPlanTitle: 'Empfohlene nächste Schritte', letterTitle: 'Versandfertiges Schreiben auf Deutsch', submit: 'Plan und Schreiben erstellen', submitLoading: 'Empfehlungen werden erstellt…',
+    actionPlanTitle: 'Empfohlene nächste Schritte', letterTitle: 'Versandfertiges Schreiben auf Deutsch', letterTranslationTitle: 'Russische Übersetzung', submit: 'Plan und Schreiben erstellen', submitLoading: 'Empfehlungen werden erstellt…',
     clarificationLabel: 'BEANTWORTEN SIE DIE FRAGE', clarificationPlaceholder: 'Ergänzen Sie die fehlende Angabe…',
-    clarificationHelp: 'SupportDraft verwendet Ihre Antwort für den Plan und das Schreiben.', clarification: 'Anfrage fertigstellen', clarificationLoading: 'Anfrage wird fertiggestellt…',
+    clarificationHelp: 'SupportDraft verwendet Ihre Antwort für den Plan und das Schreiben.', clarification: 'Senden', clarificationLoading: 'Wird gesendet…',
     copyLetter: 'Schreiben kopieren', copied: 'Kopiert', footerTagline: 'Ihre Angaben — klar für den Support formuliert.',
     versionHistory: 'Versionsverlauf', closeVersionHistory: 'Versionsverlauf schließen', languageLabel: 'Sprache',
     networkError: 'Der Server ist nicht erreichbar. Bitte versuchen Sie es erneut.', storesUnavailable: 'Händlerinformationen sind vorübergehend nicht verfügbar.', verified: 'geprüft am',
@@ -132,6 +135,7 @@ const supportedLanguages = Object.keys(translations);
 const storedLanguage = localStorage.getItem('supportdraft-language');
 let currentLanguage = supportedLanguages.includes(storedLanguage) ? storedLanguage : 'ru';
 let originalReport = '';
+let clarificationHistory = '';
 let selectedStore = '';
 let selectedOutcome = '';
 let stores = [];
@@ -328,15 +332,24 @@ function showTriageResult(data) {
   updateResultHeading();
   questionContent.textContent = data.question;
   questionContent.hidden = !needsClarification;
+  const dateQuestion = needsClarification && /\b(date|purchase date|when did you buy|purchase was made|datum|kaufdatum|gekauft am)\b|дат[аыуеой]|когда.{0,20}(куп|приобр|заказ)|числ[оа].{0,20}(покуп|заказ)|покупк.{0,20}дат/i.test(data.question);
+  purchaseDateInput.hidden = !dateQuestion;
+  clarificationInput.hidden = dateQuestion;
+  if (!dateQuestion) purchaseDateInput.value = '';
   actionPlanContent.textContent = data.actionPlan;
   actionPlanSection.hidden = needsClarification;
   letterContent.textContent = data.letter;
   letterSection.hidden = needsClarification;
+  letterTranslationContent.textContent = data.letterTranslation || '';
+  letterTranslationSection.hidden = needsClarification || currentLanguage !== 'ru' || !data.letterTranslation;
   copyButton.hidden = needsClarification;
   requestWasCopied = false;
   if (!copyButton.hidden) copyButton.textContent = text('copyLetter');
   clarificationForm.hidden = !needsClarification;
-  if (needsClarification) clarificationInput.focus();
+  if (needsClarification) {
+    clarificationForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    (dateQuestion ? purchaseDateInput : clarificationInput).focus({ preventScroll: true });
+  }
 }
 
 function showError(error) {
@@ -387,6 +400,7 @@ form.addEventListener('submit', async (event) => {
   event.preventDefault();
   originalReport = input.value.trim();
   if (!originalReport) return;
+  clarificationHistory = '';
 
   clarificationForm.hidden = true;
   selectedStore = storeInput.value;
@@ -404,12 +418,16 @@ form.addEventListener('submit', async (event) => {
 
 clarificationForm.addEventListener('submit', async (event) => {
   event.preventDefault();
-  const clarification = clarificationInput.value.trim();
+  const clarification = purchaseDateInput.hidden ? clarificationInput.value.trim() : purchaseDateInput.value;
   if (!clarification || !originalReport) return;
 
   showLoading(clarificationButton);
   try {
-    const data = await requestTriage(originalReport, selectedStore, selectedOutcome, clarification);
+    const nextClarificationHistory = [clarificationHistory, clarification].filter(Boolean).join('\n');
+    const data = await requestTriage(originalReport, selectedStore, selectedOutcome, nextClarificationHistory);
+    clarificationHistory = nextClarificationHistory;
+    clarificationInput.value = '';
+    purchaseDateInput.value = '';
     showTriageResult(data);
   } catch (error) {
     showError(error);

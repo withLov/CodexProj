@@ -66,17 +66,19 @@ test('keeps the original report when adding a clarification answer', () => {
 });
 
 test('accepts only a valid structured triage result', () => {
-  assert.deepEqual(parseTriageResult('{"status":"ready","question":"","action_plan":"1. Submit the online form.","letter":"Sehr geehrtes Alza-Team,"}'), {
+  assert.deepEqual(parseTriageResult('{"status":"ready","question":"","action_plan":"1. Submit the online form.","letter":"Sehr geehrtes Alza-Team,","letter_translation":"Уважаемая команда Alza,"}'), {
     status: 'ready',
     question: '',
     actionPlan: '1. Submit the online form.',
-    letter: 'Sehr geehrtes Alza-Team,'
+    letter: 'Sehr geehrtes Alza-Team,',
+    letterTranslation: 'Уважаемая команда Alza,'
   });
   assert.throws(() => parseTriageResult('{"status":"unknown","content":"x"}'));
-  assert.deepEqual(parseTriageResult('{"status":"needs_clarification","question":"Welches Gerät ist betroffen?","action_plan":"","letter":""}'), {
+  assert.deepEqual(parseTriageResult('{"status":"needs_clarification","question":"Welches Gerät ist betroffen?","action_plan":"","letter":"","letter_translation":""}'), {
     status: 'needs_clarification',
     question: 'Welches Gerät ist betroffen?',
     actionPlan: '',
-    letter: ''
+    letter: '',
+    letterTranslation: ''
   });
 });

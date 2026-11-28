@@ -45,10 +45,11 @@ export function parseTriageResult(outputText) {
   const validQuestion = typeof result?.question === 'string';
   const validPlan = typeof result?.action_plan === 'string';
   const validLetter = typeof result?.letter === 'string';
+  const validLetterTranslation = typeof result?.letter_translation === 'string';
   const validReadyResult = result?.status === 'ready' && validPlan && result.action_plan.trim() && validLetter && result.letter.trim();
   const validClarificationResult = result?.status === 'needs_clarification' && validQuestion && result.question.trim();
 
-  if (!validStatus || !validQuestion || !validPlan || !validLetter || (!validReadyResult && !validClarificationResult)) {
+  if (!validStatus || !validQuestion || !validPlan || !validLetter || !validLetterTranslation || (!validReadyResult && !validClarificationResult)) {
     throw new Error('The model returned an invalid triage result.');
   }
 
@@ -56,6 +57,7 @@ export function parseTriageResult(outputText) {
     status: result.status,
     question: result.question.trim(),
     actionPlan: result.action_plan.trim(),
-    letter: result.letter.trim()
+    letter: result.letter.trim(),
+    letterTranslation: result.letter_translation.trim()
   };
 }
