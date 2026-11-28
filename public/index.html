@@ -15,60 +15,66 @@
           <span class="brand-mark" aria-hidden="true">S</span>
           <span>supportdraft</span>
         </a>
-        <span class="top-note">Clear requests. Better support.</span>
+        <div class="topbar-actions">
+          <span id="top-note" class="top-note">Clear requests. Better support.</span>
+          <div id="language-switch" class="language-switch" role="group" aria-label="Language" data-i18n-aria-label="languageLabel">
+            <button class="language-button is-active" type="button" data-language="en" aria-pressed="true">EN</button>
+            <button class="language-button" type="button" data-language="ru" aria-pressed="false">RU</button>
+          </div>
+        </div>
       </header>
 
       <section class="hero" aria-labelledby="page-title">
-        <p class="eyebrow"><span class="eyebrow-dot"></span> FROM PROBLEM TO SUPPORT REQUEST</p>
-        <h1 id="page-title">Need help?<br><span>Explain it clearly.</span></h1>
-        <p class="intro">Choose where you bought the device and describe the problem. Get a support request shaped by that store's published service guidance.</p>
+        <p class="eyebrow"><span class="eyebrow-dot"></span> <span data-i18n="eyebrow">FROM PROBLEM TO SUPPORT REQUEST</span></p>
+        <h1 id="page-title"><span id="title-line-one" class="title-first-line" data-i18n="titleLineOne">Need help?</span><br><span id="title-line-two" data-i18n="titleLineTwo">Explain it clearly.</span></h1>
+        <p class="intro" data-i18n="intro">Choose where you bought the device and describe the problem. Get a support request shaped by that store's published service guidance.</p>
       </section>
 
-      <section class="workspace" aria-label="Support request assistant">
+        <section class="workspace" aria-label="Support request assistant" data-i18n-aria-label="workspaceLabel">
         <form id="report-form" class="composer">
-          <label for="store-input">WHO SOLD THE DEVICE?</label>
+          <label for="store-input" data-i18n="storeLabel">WHO SOLD THE DEVICE?</label>
           <select id="store-input" name="store" required>
-            <option value="" selected disabled>Choose a store</option>
+            <option id="store-placeholder" value="" selected disabled>Choose a store</option>
           </select>
           <div class="store-policy-note">
-            <p>For marketplace items sold by another business, choose Other / marketplace seller.</p>
+            <p id="marketplace-note">For marketplace items sold by another business, choose Other / marketplace seller.</p>
             <p id="store-policy-summary">Choose a store to see the policy context used for your draft.</p>
             <a id="store-policy-link" href="#" target="_blank" rel="noopener noreferrer" hidden></a>
           </div>
-          <label for="report-input">DESCRIBE THE PROBLEM</label>
-          <textarea id="report-input" name="report" rows="4" maxlength="4000" placeholder="What stopped working? When did it happen, and what have you tried?" required></textarea>
+          <label for="report-input" data-i18n="problemLabel">DESCRIBE THE PROBLEM</label>
+          <textarea id="report-input" name="report" rows="4" maxlength="4000" placeholder="What stopped working? When did it happen, and what have you tried?" data-i18n-placeholder="problemPlaceholder" required></textarea>
           <div class="composer-footer">
             <span id="char-count">0 / 4000</span>
-            <button id="submit-button" type="submit"><span>Draft support request</span><span aria-hidden="true">↗</span></button>
+            <button id="submit-button" type="submit"><span data-button-label="submit">Draft support request</span><span aria-hidden="true">↗</span></button>
           </div>
         </form>
 
         <div class="examples" aria-label="Example problem descriptions">
-          <span class="examples-label">TRY AN EXAMPLE</span>
-          <button class="example" type="button" data-store="mediamarkt-at" data-example="My new coffee machine leaks water from the bottom during every brew. I bought it from MediaMarkt Austria last week, kept the invoice, and have not tried to repair it. Please tell me how to arrange an inspection.">Clear problem <span aria-hidden="true">↗</span></button>
-          <button class="example" type="button" data-store="alza-at" data-example="It doesn't work. Help.">Unclear problem <span aria-hidden="true">↗</span></button>
+          <span class="examples-label" data-i18n="examplesLabel">TRY AN EXAMPLE</span>
+          <button class="example" type="button" data-store="mediamarkt-at" data-example-en="My new coffee machine leaks water from the bottom during every brew. I bought it from MediaMarkt Austria last week, kept the invoice, and have not tried to repair it. Please tell me how to arrange an inspection." data-example-ru="Моя новая кофемашина протекает снизу при каждом приготовлении кофе. Я купил её в MediaMarkt Austria на прошлой неделе, сохранил чек и не пытался ремонтировать её самостоятельно. Подскажите, как организовать проверку."><span data-i18n="clearExample">Clear problem</span><span aria-hidden="true">↗</span></button>
+          <button class="example" type="button" data-store="alza-at" data-example-en="It doesn't work. Help." data-example-ru="Не работает. Помогите."><span data-i18n="unclearExample">Unclear problem</span><span aria-hidden="true">↗</span></button>
         </div>
 
-        <section id="result" class="result" aria-live="polite" aria-label="SupportDraft response" hidden>
+        <section id="result" class="result" aria-live="polite" aria-label="SupportDraft response" data-i18n-aria-label="responseLabel" hidden>
           <div class="result-heading"><span class="result-sparkle" aria-hidden="true">✳</span><span id="result-label">YOUR SUPPORT REQUEST</span></div>
           <div id="result-content" class="result-content"></div>
           <button id="copy-button" class="copy-button" type="button" hidden>Copy request</button>
         </section>
 
         <form id="clarification-form" class="clarification-panel" hidden>
-          <label for="clarification-input">ANSWER THE QUESTION</label>
-          <textarea id="clarification-input" rows="2" maxlength="1000" placeholder="Add the detail support needs…"></textarea>
+          <label for="clarification-input" data-i18n="clarificationLabel">ANSWER THE QUESTION</label>
+          <textarea id="clarification-input" rows="2" maxlength="1000" placeholder="Add the detail support needs…" data-i18n-placeholder="clarificationPlaceholder"></textarea>
           <div class="composer-footer">
-            <span>SupportDraft will use this answer to finish the request.</span>
-            <button id="clarification-button" type="submit"><span>Finish request</span><span aria-hidden="true">↗</span></button>
+            <span data-i18n="clarificationHelp">SupportDraft will use this answer to finish the request.</span>
+            <button id="clarification-button" type="submit"><span data-button-label="clarification">Finish request</span><span aria-hidden="true">↗</span></button>
           </div>
         </form>
       </section>
 
       <footer class="footer">
-        <span>Your facts, clearly explained to support.</span>
+        <span data-i18n="footerTagline">Your facts, clearly explained to support.</span>
         <div class="footer-actions">
-          <button id="release-notes-button" class="release-notes-button" type="button" aria-haspopup="dialog">Version history</button>
+          <button id="release-notes-button" class="release-notes-button" type="button" aria-haspopup="dialog" data-i18n="versionHistory">Version history</button>
           <span class="model-tag">OPENAI RESPONSES API</span>
         </div>
       </footer>
@@ -78,46 +84,11 @@
       <div class="release-dialog-header">
         <div>
           <p class="eyebrow">SUPPORTDRAFT</p>
-          <h2 id="release-title">Version history</h2>
+          <h2 id="release-title" data-i18n="versionHistory">Version history</h2>
         </div>
-        <button id="release-close-button" class="release-close-button" type="button" aria-label="Close version history">×</button>
+        <button id="release-close-button" class="release-close-button" type="button" aria-label="Close version history" data-i18n-aria-label="closeVersionHistory">×</button>
       </div>
-      <ol class="release-list">
-        <li class="release-entry">
-          <div class="release-meta"><span class="release-version">v0.4.0</span><span class="release-date">Latest</span></div>
-          <h3>Austrian retailer guidance</h3>
-          <ul>
-            <li>Select MediaMarkt Austria, Alza.at, electronic4you.at, or another seller to tailor the draft to published service guidance.</li>
-            <li>Show the official policy source and avoid assuming warranty eligibility.</li>
-            <li>Keep the one-question clarification flow and copyable request.</li>
-          </ul>
-        </li>
-        <li class="release-entry">
-          <div class="release-meta"><span class="release-version">v0.3.0</span><span class="release-date">Store-aware drafts</span></div>
-          <h3>Retailer-specific support drafts</h3>
-          <ul>
-            <li>Tailor drafts using published service guidance for selected retailers.</li>
-            <li>Show policy sources and use a neutral fallback for unsupported sellers.</li>
-          </ul>
-        </li>
-        <li class="release-entry">
-          <div class="release-meta"><span class="release-version">v0.2.0</span><span class="release-date">SupportDraft MVP</span></div>
-          <h3>General support request drafts</h3>
-          <ul>
-            <li>Turn device and online service problems into clear support requests.</li>
-            <li>Ask one focused follow-up question when key details are missing.</li>
-            <li>Copy the finished request to share with support.</li>
-          </ul>
-        </li>
-        <li class="release-entry">
-          <div class="release-meta"><span class="release-version">v0.1.0</span><span class="release-date">Initial prototype</span></div>
-          <h3>BugBrief technical spike</h3>
-          <ul>
-            <li>Turn rough software bug reports into developer-ready issue drafts.</li>
-            <li>Keep the API key on the server and use one Responses API call per request.</li>
-          </ul>
-        </li>
-      </ol>
+      <ol id="release-list" class="release-list"></ol>
     </dialog>
   </body>
 </html>
