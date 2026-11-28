@@ -1,53 +1,62 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f5f4ef">
-    <title>TaskPilot — преврати задачу в план</title>
+    <title>BugBrief — turn a bug report into a useful issue</title>
     <link rel="stylesheet" href="/styles.css">
     <script src="/app.js" defer></script>
   </head>
   <body>
     <main class="shell">
       <header class="topbar">
-        <a class="brand" href="/" aria-label="TaskPilot, главная">
-          <span class="brand-mark" aria-hidden="true">↗</span>
-          <span>taskpilot</span>
+        <a class="brand" href="/" aria-label="BugBrief home">
+          <span class="brand-mark" aria-hidden="true">B</span>
+          <span>bugbrief</span>
         </a>
-        <span class="top-note">Из мысли — в следующий шаг</span>
+        <span class="top-note">Clear reports. Faster fixes.</span>
       </header>
 
       <section class="hero" aria-labelledby="page-title">
-        <p class="eyebrow"><span class="eyebrow-dot"></span> МЕНЬШЕ ХАОСА, БОЛЬШЕ ДЕЙСТВИЙ</p>
-        <h1 id="page-title">Есть задача?<br><span>Разложим по шагам.</span></h1>
-        <p class="intro">Опиши, что нужно сделать. Получишь простой план — или один точный вопрос, если пока не хватает деталей.</p>
+        <p class="eyebrow"><span class="eyebrow-dot"></span> FROM BUG REPORT TO DEVELOPER-READY ISSUE</p>
+        <h1 id="page-title">Found a bug?<br><span>Make it actionable.</span></h1>
+        <p class="intro">Describe what happened. Get a clear issue your team can act on—or one focused question when key details are missing.</p>
       </section>
 
-      <section class="workspace" aria-label="Планировщик задач">
-        <form id="task-form" class="composer">
-          <label for="task-input">ТВОЯ ЗАДАЧА</label>
-          <textarea id="task-input" name="task" rows="4" maxlength="3000" placeholder="Например: подготовить запуск небольшой кофейни за месяц…" required></textarea>
+      <section class="workspace" aria-label="Bug report assistant">
+        <form id="report-form" class="composer">
+          <label for="report-input">DESCRIBE THE BUG</label>
+          <textarea id="report-input" name="report" rows="4" maxlength="4000" placeholder="What were you doing? What happened, and what did you expect instead?" required></textarea>
           <div class="composer-footer">
-            <span id="char-count">0 / 3000</span>
-            <button id="submit-button" type="submit"><span>Составить план</span><span aria-hidden="true">↗</span></button>
+            <span id="char-count">0 / 4000</span>
+            <button id="submit-button" type="submit"><span>Create bug brief</span><span aria-hidden="true">↗</span></button>
           </div>
         </form>
 
-        <div class="examples" aria-label="Примеры">
-          <span class="examples-label">ПОПРОБУЙ</span>
-          <button class="example" type="button" data-example="Планируем двухчасовую командную сессию: выбрать MVP для хакатона и распределить работу между четырьмя участниками.">Задача с контекстом <span aria-hidden="true">↗</span></button>
-          <button class="example" type="button" data-example="Сделай приложение">Неясный запрос <span aria-hidden="true">↗</span></button>
+        <div class="examples" aria-label="Example bug reports">
+          <span class="examples-label">TRY AN EXAMPLE</span>
+          <button class="example" type="button" data-example="On Chrome 131 on Windows 11, clicking Save after changing my profile display name leaves the button spinning forever. It happens every time. I expected the profile to save and show a confirmation. Instead, the page keeps loading. The browser console shows POST /api/profile returning 500.">Clear bug report <span aria-hidden="true">↗</span></button>
+          <button class="example" type="button" data-example="The app is broken. Fix it.">Unclear report <span aria-hidden="true">↗</span></button>
         </div>
 
-        <section id="result" class="result" aria-live="polite" aria-label="Ответ TaskPilot" hidden>
-          <div class="result-heading"><span class="result-sparkle" aria-hidden="true">✳</span><span id="result-label">ТВОЙ СЛЕДУЮЩИЙ ШАГ</span></div>
+        <section id="result" class="result" aria-live="polite" aria-label="BugBrief response" hidden>
+          <div class="result-heading"><span class="result-sparkle" aria-hidden="true">✳</span><span id="result-label">YOUR BUG BRIEF</span></div>
           <div id="result-content" class="result-content"></div>
         </section>
+
+        <form id="clarification-form" class="clarification-panel" hidden>
+          <label for="clarification-input">ADD THE MISSING DETAIL</label>
+          <textarea id="clarification-input" rows="2" maxlength="1000" placeholder="Answer the question above…"></textarea>
+          <div class="composer-footer">
+            <span>BugBrief will use this answer to finish the issue.</span>
+            <button id="clarification-button" type="submit"><span>Create issue</span><span aria-hidden="true">↗</span></button>
+          </div>
+        </form>
       </section>
 
       <footer class="footer">
-        <span>Один запрос за раз. План — всегда под твоим контролем.</span>
+        <span>Facts in. A clearer next step out.</span>
         <span class="model-tag">OPENAI RESPONSES API</span>
       </footer>
     </main>
