@@ -8,6 +8,7 @@ const charCount = document.querySelector('#char-count');
 const result = document.querySelector('#result');
 const resultContent = document.querySelector('#result-content');
 const resultLabel = document.querySelector('#result-label');
+const copyButton = document.querySelector('#copy-button');
 let originalReport = '';
 
 input.addEventListener('input', () => {
@@ -38,8 +39,8 @@ function showLoading(button, label) {
   button.innerHTML = `<span>${label}</span><span aria-hidden="true">↗</span>`;
   result.hidden = false;
   result.classList.add('loading');
-  resultLabel.textContent = 'REVIEWING REPORT';
-  resultContent.textContent = 'Checking which details are available for a useful issue…';
+  resultLabel.textContent = 'DRAFTING REQUEST';
+  resultContent.textContent = 'Checking which details support needs…';
 }
 
 function clearLoading(button, label) {
@@ -49,11 +50,18 @@ function clearLoading(button, label) {
 }
 
 function showTriageResult(data) {
-  resultLabel.textContent = data.status === 'needs_clarification' ? 'ONE DETAIL NEEDED' : 'YOUR BUG BRIEF';
+  resultLabel.textContent = data.status === 'needs_clarification' ? 'ONE DETAIL NEEDED' : 'YOUR SUPPORT REQUEST';
   resultContent.textContent = data.content;
+  copyButton.hidden = data.status !== 'ready';
+  copyButton.textContent = 'Copy request';
   clarificationForm.hidden = data.status !== 'needs_clarification';
   if (data.status === 'needs_clarification') clarificationInput.focus();
 }
+
+copyButton.addEventListener('click', async () => {
+  await navigator.clipboard.writeText(resultContent.textContent);
+  copyButton.textContent = 'Copied';
+});
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -61,16 +69,16 @@ form.addEventListener('submit', async (event) => {
   if (!originalReport) return;
 
   clarificationForm.hidden = true;
-  showLoading(submitButton, 'Preparing issue…');
+  showLoading(submitButton, 'Preparing request…');
 
   try {
     const data = await requestTriage(originalReport);
     showTriageResult(data);
   } catch (error) {
-    resultLabel.textContent = 'COULD NOT CREATE THE ISSUE';
+    resultLabel.textContent = 'COULD NOT CREATE THE REQUEST';
     resultContent.textContent = error.message;
   } finally {
-    clearLoading(submitButton, 'Create bug brief');
+    clearLoading(submitButton, 'Draft support request');
   }
 });
 
@@ -79,14 +87,14 @@ clarificationForm.addEventListener('submit', async (event) => {
   const clarification = clarificationInput.value.trim();
   if (!clarification || !originalReport) return;
 
-  showLoading(clarificationButton, 'Creating issue…');
+  showLoading(clarificationButton, 'Finishing request…');
   try {
     const data = await requestTriage(originalReport, clarification);
     showTriageResult(data);
   } catch (error) {
-    resultLabel.textContent = 'COULD NOT CREATE THE ISSUE';
+    resultLabel.textContent = 'COULD NOT CREATE THE REQUEST';
     resultContent.textContent = error.message;
   } finally {
-    clearLoading(clarificationButton, 'Create issue');
+    clearLoading(clarificationButton, 'Finish request');
   }
 });

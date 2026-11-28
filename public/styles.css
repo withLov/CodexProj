@@ -164,6 +164,8 @@ textarea::placeholder { color: #b0b1aa; }
 .result-heading { display: flex; align-items: center; gap: 8px; color: var(--green); font-size: 9px; }
 .result-sparkle { font-size: 15px; }
 .result-content { margin-top: 14px; color: #393d36; font-size: 14px; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
+.copy-button { margin-top: 16px; padding: 9px 12px; border: 1px solid #cfdcc2; border-radius: 8px; background: white; color: var(--green); cursor: pointer; font: 600 12px 'DM Sans', sans-serif; }
+.copy-button[hidden] { display: none; }
 .loading .result-content { color: #85877f; }
 
 .clarification-panel { margin-top: 14px; padding: 18px 20px 8px; border: 1px solid var(--line); border-radius: 12px; background: white; }

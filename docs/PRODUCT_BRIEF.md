@@ -1,17 +1,20 @@
-# Product Direction: Open
+# Product Direction: SupportDraft
 
-The team has not selected a final product idea. The current BugBrief implementation is a provisional technical spike and must not be treated as an approved product direction.
+SupportDraft helps people prepare clear support requests for problems with devices and online services. It uses only details the user provides, asks one focused question when a useful request cannot yet be drafted, and returns a concise draft the user can copy into a support channel.
 
-Use [IDEA_WORKSHOP.md](IDEA_WORKSHOP.md) to generate, compare, and select ideas together. Keep the chosen idea and acceptance criteria here only after the team agrees.
+The MVP uses sample situations and one OpenAI Responses API call per submission. It does not diagnose the issue or submit the request on the user's behalf.
 
 ## Decision record
 
-- Status: Not selected
-- Decision date: Not set
-- Target user: Not set
-- Useful task: Not set
-- Demo input: Not set
-- Expected result: Not set
+- Status: Selected
+- Decision date: 2026-11-28
+- Target user: A person who needs to explain a device or online service problem to customer support
+- Useful task: Turn a rough problem description into a clear support request, asking one focused question when a key detail is missing
+- Demo input: "My internet drops every evening around 8 pm. I restarted the router and checked the cables, but it keeps happening."
+- Expected result: A concise draft stating the problem, timing, troubleshooting already tried, and the help requested; unknown details are marked as not provided
+- Unclear input: "It doesn't work. Help."
+- Clarifying question: Ask what is not working and what the user was trying to do
+- Acceptance criteria: Complete and unclear-input flows are demoable; the result uses only user-provided facts; the API key remains server-side
 ## Constraints from the event
 
 - Build an app or agent that completes one useful task with the OpenAI API.

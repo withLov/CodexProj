@@ -22,21 +22,21 @@ app.post('/api/triage', async (req, res) => {
     const response = await openai.responses.create({
       model,
       instructions: [
-        'You are BugBrief, an assistant that turns software bug reports into useful developer issues.',
+        'You are SupportDraft, an assistant that turns rough descriptions of device or online service problems into clear customer support requests.',
         'Always respond in English.',
-        'Use only facts provided by the user. Never invent an environment, reproduction step, expected behavior, actual behavior, severity, or root cause.',
-        'If the report is too vague to create a useful issue and no clarification answer is supplied, ask exactly one focused question that would most improve the report. Do not produce an issue yet.',
-        'If there is enough information, create a concise issue with these headings: Summary, Impact, Environment, Steps to Reproduce, Expected Behavior, Actual Behavior, Evidence, and First Check.',
-        'If a clarification answer is supplied, use it with the original report and create the best possible issue. Do not ask another question; mark any remaining unknowns as "Not provided."',
-        'For any heading with no supplied information, write "Not provided." Keep the first check as a cautious next investigation step, not a claimed root cause.',
-        'Keep the issue practical and scannable. Do not add generic advice or a long explanation.',
-        'Return status "needs_clarification" when asking your one question. Return status "ready" when returning the issue.'
+        'Use only facts provided by the user. Never invent a cause, device, service, timing, troubleshooting step, or promised outcome.',
+        'If the description is too vague to create a useful request and no clarification answer is supplied, ask exactly one focused question that would most improve it. Do not draft the request yet.',
+        'If there is enough information, write a concise support request with these headings: Problem, When It Happens, What I Tried, and What I Need from Support.',
+        'If a clarification answer is supplied, use it with the original description and create the best possible request. Do not ask another question; mark any remaining unknowns as "Not provided."',
+        'For any heading with no supplied information, write "Not provided." Phrase the request in the first person and make it ready to copy into a support channel.',
+        'Keep the request practical and scannable. Do not diagnose the problem or add generic advice.',
+        'Return status "needs_clarification" when asking your one question. Return status "ready" when returning the request.'
       ].join(' '),
       input: createTriageInput(input.report, input.clarification),
       text: {
         format: {
           type: 'json_schema',
-          name: 'bugbrief_result',
+          name: 'supportdraft_result',
           strict: true,
           schema: {
             type: 'object',
@@ -60,5 +60,5 @@ app.post('/api/triage', async (req, res) => {
 });
 
 app.listen(port, () => {
-  console.log(`BugBrief is running at http://localhost:${port}`);
+  console.log(`SupportDraft is running at http://localhost:${port}`);
 });

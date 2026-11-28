@@ -5,9 +5,9 @@ export function normalizeTriagePayload(payload) {
   const report = typeof payload?.report === 'string' ? payload.report.trim() : '';
   const clarification = typeof payload?.clarification === 'string' ? payload.clarification.trim() : '';
 
-  if (!report) return { ok: false, error: 'Describe the bug so BugBrief can help.' };
+  if (!report) return { ok: false, error: 'Describe the problem so SupportDraft can help.' };
   if (report.length > REPORT_MAX_LENGTH) {
-    return { ok: false, error: `Keep the bug report under ${REPORT_MAX_LENGTH} characters.` };
+    return { ok: false, error: `Keep the description under ${REPORT_MAX_LENGTH} characters.` };
   }
   if (clarification.length > CLARIFICATION_MAX_LENGTH) {
     return { ok: false, error: `Keep the clarification under ${CLARIFICATION_MAX_LENGTH} characters.` };

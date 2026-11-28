@@ -4,59 +4,60 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f5f4ef">
-    <title>BugBrief — turn a bug report into a useful issue</title>
+    <title>SupportDraft - write a clear support request</title>
     <link rel="stylesheet" href="/styles.css">
     <script src="/app.js" defer></script>
   </head>
   <body>
     <main class="shell">
       <header class="topbar">
-        <a class="brand" href="/" aria-label="BugBrief home">
-          <span class="brand-mark" aria-hidden="true">B</span>
-          <span>bugbrief</span>
+        <a class="brand" href="/" aria-label="SupportDraft home">
+          <span class="brand-mark" aria-hidden="true">S</span>
+          <span>supportdraft</span>
         </a>
-        <span class="top-note">Clear reports. Faster fixes.</span>
+        <span class="top-note">Clear requests. Better support.</span>
       </header>
 
       <section class="hero" aria-labelledby="page-title">
-        <p class="eyebrow"><span class="eyebrow-dot"></span> FROM BUG REPORT TO DEVELOPER-READY ISSUE</p>
-        <h1 id="page-title">Found a bug?<br><span>Make it actionable.</span></h1>
-        <p class="intro">Describe what happened. Get a clear issue your team can act on—or one focused question when key details are missing.</p>
+        <p class="eyebrow"><span class="eyebrow-dot"></span> FROM PROBLEM TO SUPPORT REQUEST</p>
+        <h1 id="page-title">Need help?<br><span>Explain it clearly.</span></h1>
+        <p class="intro">Describe a problem with a device or online service. Get a ready-to-copy support request, or one focused question when a key detail is missing.</p>
       </section>
 
-      <section class="workspace" aria-label="Bug report assistant">
+      <section class="workspace" aria-label="Support request assistant">
         <form id="report-form" class="composer">
-          <label for="report-input">DESCRIBE THE BUG</label>
-          <textarea id="report-input" name="report" rows="4" maxlength="4000" placeholder="What were you doing? What happened, and what did you expect instead?" required></textarea>
+          <label for="report-input">DESCRIBE THE PROBLEM</label>
+          <textarea id="report-input" name="report" rows="4" maxlength="4000" placeholder="What stopped working? When did it happen, and what have you tried?" required></textarea>
           <div class="composer-footer">
             <span id="char-count">0 / 4000</span>
-            <button id="submit-button" type="submit"><span>Create bug brief</span><span aria-hidden="true">↗</span></button>
+            <button id="submit-button" type="submit"><span>Draft support request</span><span aria-hidden="true">↗</span></button>
           </div>
         </form>
 
-        <div class="examples" aria-label="Example bug reports">
+        <div class="examples" aria-label="Example problem descriptions">
           <span class="examples-label">TRY AN EXAMPLE</span>
-          <button class="example" type="button" data-example="On Chrome 131 on Windows 11, clicking Save after changing my profile display name leaves the button spinning forever. It happens every time. I expected the profile to save and show a confirmation. Instead, the page keeps loading. The browser console shows POST /api/profile returning 500.">Clear bug report <span aria-hidden="true">↗</span></button>
-          <button class="example" type="button" data-example="The app is broken. Fix it.">Unclear report <span aria-hidden="true">↗</span></button>
+          <button class="example" type="button" data-example="My internet connection drops every evening around 8 pm. I restarted the router and checked the cables, but it keeps happening. I need help figuring out what to try next.">Clear problem <span aria-hidden="true">↗</span></button>
+          <button class="example" type="button" data-example="It doesn't work. Help.">Unclear problem <span aria-hidden="true">↗</span></button>
         </div>
 
-        <section id="result" class="result" aria-live="polite" aria-label="BugBrief response" hidden>
-          <div class="result-heading"><span class="result-sparkle" aria-hidden="true">✳</span><span id="result-label">YOUR BUG BRIEF</span></div>
+        <section id="result" class="result" aria-live="polite" aria-label="SupportDraft response" hidden>
+          <div class="result-heading"><span class="result-sparkle" aria-hidden="true">✳</span><span id="result-label">YOUR SUPPORT REQUEST</span></div>
           <div id="result-content" class="result-content"></div>
+          <button id="copy-button" class="copy-button" type="button" hidden>Copy request</button>
         </section>
 
         <form id="clarification-form" class="clarification-panel" hidden>
-          <label for="clarification-input">ADD THE MISSING DETAIL</label>
-          <textarea id="clarification-input" rows="2" maxlength="1000" placeholder="Answer the question above…"></textarea>
+          <label for="clarification-input">ANSWER THE QUESTION</label>
+          <textarea id="clarification-input" rows="2" maxlength="1000" placeholder="Add the detail support needs…"></textarea>
           <div class="composer-footer">
-            <span>BugBrief will use this answer to finish the issue.</span>
-            <button id="clarification-button" type="submit"><span>Create issue</span><span aria-hidden="true">↗</span></button>
+            <span>SupportDraft will use this answer to finish the request.</span>
+            <button id="clarification-button" type="submit"><span>Finish request</span><span aria-hidden="true">↗</span></button>
           </div>
         </form>
       </section>
 
       <footer class="footer">
-        <span>Facts in. A clearer next step out.</span>
+        <span>Your facts, clearly explained to support.</span>
         <span class="model-tag">OPENAI RESPONSES API</span>
       </footer>
     </main>

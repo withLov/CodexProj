@@ -1,6 +1,6 @@
-# Codex Build Workspace
+# SupportDraft
 
-This repository is a shared workspace for a four-person Codex Build team. No final product idea has been selected. The current BugBrief code is a provisional technical spike, not a team decision; use the idea workshop before committing to a product direction.
+SupportDraft turns rough descriptions of device and online service problems into clear customer support requests. When key details are missing, it asks one focused question before drafting. See [the product brief](docs/PRODUCT_BRIEF.md) for the selected idea and demo criteria.
 
 The prototype uses one OpenAI Responses API SDK call per submitted message. The API key stays on the server.
 
